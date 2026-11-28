@@ -1,0 +1,2787 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraFut: The Back Edition — Simulador de Carreira</title>
+  <!-- Google Fonts: Chakra Petch para títulos/overalls esportivos e Inter para dados e tabelas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            fra: {
+              primary: '#7135C8',
+              intense: '#54209D',
+              dark: '#30104F',
+              deep: '#190B29',
+              bg: '#100A18',
+              bg2: '#1A1027',
+              panel: '#241633',
+              glow: '#A66BFF',
+              muted: '#B7AFC3',
+            }
+          },
+          fontFamily: {
+            display: ['"Chakra Petch"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --fra-primary: #7135C8;
+      --fra-intense: #54209D;
+      --fra-dark: #30104F;
+      --fra-deep: #190B29;
+      --fra-bg: #100A18;
+      --fra-bg2: #1A1027;
+      --fra-panel: #241633;
+      --fra-glow: #A66BFF;
+      --fra-muted: #B7AFC3;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--fra-bg);
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(113, 53, 200, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(84, 32, 157, 0.18) 0%, transparent 50%),
+        linear-gradient(180deg, #100A18 0%, #190B29 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-sport {
+      font-family: 'Chakra Petch', sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    /* Suporte obrigatório a prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* Animações personalizadas */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulsePurpleGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(166, 107, 255, 0.35), inset 0 0 12px rgba(113, 53, 200, 0.2); }
+      50% { box-shadow: 0 0 32px rgba(166, 107, 255, 0.65), inset 0 0 18px rgba(166, 107, 255, 0.35); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) rotate(25deg); }
+      100% { transform: translateX(240%) rotate(25deg); }
+    }
+
+    @keyframes popReveal {
+      0% { transform: scale(0.88); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-view {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-pop {
+      animation: popReveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .glow-purple {
+      box-shadow: 0 8px 28px -6px rgba(113, 53, 200, 0.55);
+    }
+
+    .glow-purple-hover {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .glow-purple-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px -4px rgba(166, 107, 255, 0.45);
+      border-color: rgba(166, 107, 255, 0.7);
+    }
+
+    /* Estilos de Carta de Jogador (FraFut Shield Card) */
+    .fut-card {
+      position: relative;
+      border-radius: 22px 22px 46px 46px;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+    }
+
+    .fut-card:hover {
+      transform: translateY(-5px) scale(1.015);
+    }
+
+    .fut-card::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+      transform: translateX(-140%) rotate(25deg);
+      pointer-events: none;
+    }
+
+    .fut-card:hover::after {
+      animation: shimmerSweep 0.95s ease-in-out;
+    }
+
+    .card-theme-purple {
+      background: linear-gradient(155deg, #3b1768 0%, #241633 48%, #150922 100%);
+      border: 2px solid #A66BFF;
+      box-shadow: 0 16px 40px rgba(113, 53, 200, 0.45), inset 0 0 24px rgba(166, 107, 255, 0.25);
+    }
+
+    .card-theme-neon {
+      background: linear-gradient(155deg, #54209D 0%, #190B29 50%, #30104F 100%);
+      border: 2px solid #d4b3ff;
+      animation: pulsePurpleGlow 3.2s infinite ease-in-out;
+    }
+
+    .card-theme-legend {
+      background: linear-gradient(155deg, #4b2382 0%, #2c1646 40%, #190B29 75%, #6833b8 100%);
+      border: 2px solid #e2ccff;
+      box-shadow: 0 18px 46px rgba(166, 107, 255, 0.55), inset 0 0 30px rgba(255, 255, 255, 0.18);
+    }
+
+    .card-theme-obsidian {
+      background: linear-gradient(160deg, #1d122b 0%, #0d0714 60%, #2e144d 100%);
+      border: 2px solid #7135C8;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.75), inset 0 0 20px rgba(113, 53, 200, 0.35);
+    }
+
+    /* Botão principal roxo */
+    .btn-fra {
+      background: linear-gradient(135deg, #7135C8 0%, #54209D 100%);
+      border: 1px solid rgba(166, 107, 255, 0.45);
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+
+    .btn-fra:hover:not(:disabled) {
+      background: linear-gradient(135deg, #8345df 0%, #6528ba 100%);
+      border-color: #A66BFF;
+      box-shadow: 0 0 22px rgba(166, 107, 255, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-fra:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-fra:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Scrollbar customizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #100A18;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #30104F;
+      border-radius: 9999px;
+      border: 1px solid #54209D;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7135C8;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen text-white selection:bg-fra-primary selection:text-white">
+
+  <!-- TOAST / MENSAGENS DE SISTEMA (Substitui alert/confirm) -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL DE CONFIRMAÇÃO / DETALHES -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div id="custom-modal-box" class="bg-fra-panel border border-fra-glow/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-pop">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="modal-title" class="font-sport text-xl font-bold text-white"></h3>
+        <button id="modal-close-btn" class="text-fra-muted hover:text-white p-1.5 rounded-lg hover:bg-fra-dark/60 transition" aria-label="Fechar modal">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-fra-muted leading-relaxed mb-6"></div>
+      <div id="modal-actions" class="flex flex-wrap justify-end gap-3"></div>
+    </div>
+  </div>
+
+  <!-- CABEÇALHO / NAVEGAÇÃO PRINCIPAL -->
+  <header class="sticky top-0 z-40 bg-fra-bg/90 backdrop-blur-md border-b border-fra-dark/80 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 md:h-20 gap-2">
+
+        <!-- LOGOTIPO CUSTOMIZADO FRAFUT: THE BACK EDITION -->
+        <button onclick="App.navigate('home')" class="flex items-center gap-3 text-left group focus:outline-none rounded-xl p-1" aria-label="Ir para Início">
+          <div class="relative w-12 h-11 md:w-14 md:h-12 flex items-center justify-center rounded-xl bg-fra-deep border border-fra-glow/40 shadow-[0_0_20px_rgba(113,53,200,0.45)] group-hover:border-fra-glow transition">
+            <svg viewBox="0 0 120 96" class="w-10 h-9 md:w-11 md:h-10 overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="fraLogoGrad" x1="0" y1="0" x2="120" y2="96" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#A66BFF"/>
+                  <stop offset="100%" stop-color="#7135C8"/>
+                </linearGradient>
+                <filter id="fraNeon" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <text x="60" y="15" text-anchor="middle" fill="#A66BFF" font-family="'Chakra Petch', sans-serif" font-weight="700" font-size="11" letter-spacing="1.2">the back edition</text>
+              <g filter="url(#fraNeon)" fill="url(#fraLogoGrad)">
+                <!-- FRA blocks -->
+                <path d="M12 24H39V33H24V39H36V47H24V55H12V24Z"/>
+                <path d="M44 24H71L74 37L64 43L75 55H61L53 45H55V55H44V24ZM55 32V38H62V32H55Z"/>
+                <path d="M80 24H108V55H96V46H88V55H77L80 24ZM89 32L88 39H96V32H89Z"/>
+                <!-- FUT blocks -->
+                <path d="M18 61H44V69H30V74H41V81H30V89H18V61Z"/>
+                <path d="M49 61H61V79C61 81 62 82 64 82C66 82 67 81 67 79V61H79V79C79 86 73 90 64 90C55 90 49 86 49 79V61Z"/>
+                <path d="M83 61H109V70H102V89H90V70H83V61Z"/>
+              </g>
+            </svg>
+          </div>
+          <div class="hidden sm:block">
+            <div class="font-sport font-bold text-lg md:text-xl tracking-wider leading-none text-white">
+              FRAFUT
+            </div>
+            <div class="text-[11px] font-semibold uppercase tracking-widest text-fra-glow mt-0.5">
+              The Back Edition
+            </div>
+          </div>
+        </button>
+
+        <!-- MENU DESKTOP -->
+        <nav class="hidden xl:flex items-center gap-1" aria-label="Navegação Principal">
+          <button data-nav="home" onclick="App.navigate('home')" class="nav-btn px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition">Início</button>
+          <button data-nav="play" onclick="App.navigate('play')" class="nav-btn px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition">Jogar</button>
+          <button data-nav="careers" onclick="App.navigate('careers')" class="nav-btn px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition">Minhas Carreiras</button>
+          <button data-nav="ranking" onclick="App.navigate('ranking')" class="nav-btn px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition">Ranking</button>
+          <button data-nav="compare" onclick="App.navigate('compare')" class="nav-btn px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition">Comparação</button>
+          <button data-nav="achievements" onclick="App.navigate('achievements')" class="nav-btn px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition">Conquistas</button>
+          <button data-nav="hall" onclick="App.navigate('hall')" class="nav-btn px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition">Hall da Fama</button>
+          <button data-nav="settings" onclick="App.navigate('settings')" class="nav-btn px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition">Configurações</button>
+        </nav>
+
+        <!-- AÇÕES À DIREITA (BOTÃO DE FEEDBACK OBRIGATÓRIO NO MENU + MENU MOBILE) -->
+        <div class="flex items-center gap-2">
+          <a
+            href="https://forms.gle/mfjzWkkgktCmJseE8"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-fra inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md"
+            title="Feedback do Game"
+          >
+            <i class="fa-solid fa-comment-dots text-fra-glow"></i>
+            <span>Enviar Feedback</span>
+          </a>
+
+          <button
+            id="mobile-menu-toggle"
+            onclick="App.toggleMobileMenu()"
+            class="xl:hidden p-2.5 rounded-xl bg-fra-panel border border-fra-dark hover:border-fra-glow text-white transition"
+            aria-label="Abrir menu de navegação"
+          >
+            <i class="fa-solid fa-bars text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- MENU MOBILE / TABLET EXPANSÍVEL -->
+      <div id="mobile-menu" class="hidden xl:hidden pb-4 pt-2 border-t border-fra-dark/70 animate-view">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button data-nav="home" onclick="App.navigate('home')" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Início</button>
+          <button data-nav="play" onclick="App.navigate('play')" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Jogar</button>
+          <button data-nav="careers" onclick="App.navigate('careers')" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Minhas Carreiras</button>
+          <button data-nav="ranking" onclick="App.navigate('ranking')" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Ranking</button>
+          <button data-nav="compare" onclick="App.navigate('compare')" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Comparação</button>
+          <button data-nav="achievements" onclick="App.navigate('achievements')" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Conquistas</button>
+          <button data-nav="hall" onclick="App.navigate('hall')" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Hall da Fama</button>
+          <button data-nav="settings" onclick="App.navigate('settings')" class="nav-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Configurações</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL DINÂMICO -->
+  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 md:py-8">
+    <!-- Renderizado via JavaScript -->
+  </main>
+
+  <!-- RODAPÉ COMPLETO COM BOTÃO DE FEEDBACK OBRIGATÓRIO -->
+  <footer class="mt-12 bg-fra-deep/90 border-t border-fra-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <div class="w-10 h-10 rounded-xl bg-fra-panel border border-fra-glow/40 flex items-center justify-center font-sport font-bold text-fra-glow">
+            FF
+          </div>
+          <div>
+            <p class="font-sport font-bold text-base text-white tracking-wide">FraFut: The Back Edition</p>
+            <p class="text-xs text-fra-muted">Simulador de Carreira de Futebol • Motor de Progressão & Draft Interativo</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="App.navigate('home')" class="text-xs text-fra-muted hover:text-white px-2.5 py-1.5 rounded-lg transition">Início</button>
+          <button onclick="App.navigate('ranking')" class="text-xs text-fra-muted hover:text-white px-2.5 py-1.5 rounded-lg transition">Ranking</button>
+          <button onclick="App.navigate('achievements')" class="text-xs text-fra-muted hover:text-white px-2.5 py-1.5 rounded-lg transition">Conquistas</button>
+          <button onclick="App.navigate('hall')" class="text-xs text-fra-muted hover:text-white px-2.5 py-1.5 rounded-lg transition">Hall da Fama</button>
+          <!-- BOTÃO DE FEEDBACK OBRIGATÓRIO NO RODAPÉ -->
+          <a
+            href="https://forms.gle/mfjzWkkgktCmJseE8"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-fra inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg"
+            title="Feedback do Game"
+          >
+            <i class="fa-solid fa-comment-dots text-fra-glow"></i>
+            <span>Enviar Feedback</span>
+          </a>
+        </div>
+      </div>
+      <div class="mt-6 pt-5 border-t border-fra-dark/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-fra-muted">
+        <span>© 2026 FraFut: The Back Edition. Todos os dados de carreira são armazenados localmente no seu navegador.</span>
+        <span class="text-fra-glow/80">Modo Offline • Persistência LocalStorage Ativa</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOTOR COMPLETO DO FRAFUT: THE BACK EDITION -->
+  <script>
+    /**
+     * ============================================================================
+     * FRAFUT: THE BACK EDITION — ARQUITETURA MODULAR SINGLE-FILE
+     * Módulos:
+     *  1. Security & Utils (Sanitização XSS, validação, formatação)
+     *  2. GameData (Clubes, Nações, Posições, Pesos de Overall, Mentores de Draft, Hall da Fama, Conquistas/Desafios)
+     *  3. StorageService (Persistência validada em LocalStorage + Backup JSON)
+     *  4. SimulationEngine (Cálculo ponderado de OVR, Draft, Temporadas, Transferências, Prêmios e Aposentadoria)
+     *  5. UI Components (Cartas de jogador customizáveis, barras de atributos, gráficos comparativos, toasts/modais)
+     *  6. App Controller & Views (Roteamento SPA para todas as 8 áreas + sub-etapas de jogo)
+     * ============================================================================
+     */
+
+    /* --------------------------------------------------------------------------
+     * 1. SECURITY & UTILS
+     * -------------------------------------------------------------------------- */
+    const Security = {
+      escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+      sanitizeName(str, fallback = 'Atleta FraFut') {
+        const cleaned = String(str || '')
+          .replace(/[^\p{L}\p{N}\s.\-']/gu, '')
+          .trim()
+          .slice(0, 28);
+        return cleaned.length >= 2 ? cleaned : fallback;
+      },
+      clamp(val, min, max) {
+        const num = Number(val);
+        if (Number.isNaN(num)) return min;
+        return Math.min(max, Math.max(min, Math.round(num)));
+      }
+    };
+
+    /* --------------------------------------------------------------------------
+     * 2. GAME DATA & CONSTANTS
+     * -------------------------------------------------------------------------- */
+    const GameData = {
+      NATIONS: [
+        { code: 'BR', name: 'Brasil', flag: '🇧🇷', region: 'SA' },
+        { code: 'AR', name: 'Argentina', flag: '🇦🇷', region: 'SA' },
+        { code: 'PT', name: 'Portugal', flag: '🇵🇹', region: 'EU' },
+        { code: 'FR', name: 'França', flag: '🇫🇷', region: 'EU' },
+        { code: 'ES', name: 'Espanha', flag: '🇪🇸', region: 'EU' },
+        { code: 'EN', name: 'Inglaterra', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', region: 'EU' },
+        { code: 'DE', name: 'Alemanha', flag: '🇩🇪', region: 'EU' },
+        { code: 'IT', name: 'Itália', flag: '🇮🇹', region: 'EU' },
+        { code: 'UY', name: 'Uruguai', flag: '🇺🇾', region: 'SA' },
+        { code: 'JP', name: 'Japão', flag: '🇯🇵', region: 'AS' },
+        { code: 'NL', name: 'Holanda', flag: '🇳🇱', region: 'EU' },
+        { code: 'NG', name: 'Nigéria', flag: '🇳🇬', region: 'AF' }
+      ],
+
+      POSITIONS: {
+        ATA: {
+          code: 'ATA',
+          label: 'Atacante',
+          weights: { pace: 0.22, shooting: 0.30, passing: 0.12, dribbling: 0.20, defending: 0.03, physical: 0.13 },
+          goalFactor: 1.0,
+          assistFactor: 0.42
+        },
+        MEI: {
+          code: 'MEI',
+          label: 'Meia-Atacante',
+          weights: { pace: 0.16, shooting: 0.20, passing: 0.28, dribbling: 0.24, defending: 0.05, physical: 0.07 },
+          goalFactor: 0.56,
+          assistFactor: 0.95
+        },
+        VOL: {
+          code: 'VOL',
+          label: 'Volante / Meio-Campo',
+          weights: { pace: 0.12, shooting: 0.10, passing: 0.26, dribbling: 0.16, defending: 0.20, physical: 0.16 },
+          goalFactor: 0.24,
+          assistFactor: 0.52
+        },
+        LAT: {
+          code: 'LAT',
+          label: 'Lateral',
+          weights: { pace: 0.24, shooting: 0.06, passing: 0.18, dribbling: 0.16, defending: 0.22, physical: 0.14 },
+          goalFactor: 0.12,
+          assistFactor: 0.48
+        },
+        ZAG: {
+          code: 'ZAG',
+          label: 'Zagueiro',
+          weights: { pace: 0.12, shooting: 0.03, passing: 0.10, dribbling: 0.07, defending: 0.40, physical: 0.28 },
+          goalFactor: 0.10,
+          assistFactor: 0.12
+        },
+        GOL: {
+          code: 'GOL',
+          label: 'Goleiro',
+          weights: { pace: 0.14, shooting: 0.04, passing: 0.14, dribbling: 0.12, defending: 0.36, physical: 0.20 },
+          goalFactor: 0.01,
+          assistFactor: 0.04
+        }
+      },
+
+      ATTRIBUTES: [
+        { key: 'pace', label: 'Velocidade', short: 'VEL', icon: 'fa-bolt' },
+        { key: 'shooting', label: 'Finalização', short: 'FIN', icon: 'fa-bullseye' },
+        { key: 'passing', label: 'Passe', short: 'PAS', icon: 'fa-share-nodes' },
+        { key: 'dribbling', label: 'Drible', short: 'DRI', icon: 'fa-wand-magic-sparkles' },
+        { key: 'defending', label: 'Defesa', short: 'DEF', icon: 'fa-shield-halved' },
+        { key: 'physical', label: 'Físico', short: 'FIS', icon: 'fa-dumbbell' }
+      ],
+
+      SPECIAL_SKILLS: [
+        'Chute Colocado Letal',
+        'Passe em Profundidade Cirúrgico',
+        'Arrancada Explosiva',
+        'Muralha Aérea',
+        'Drible Elástico de Elite',
+        'Maestro das Bolas Paradas',
+        'Pulmão de Aço (90+ min)',
+        'Frieza Decisiva em Finais'
+      ],
+
+      CARD_STYLES: [
+        { id: 'purple', name: 'Padrão Roxo FraFut', class: 'card-theme-purple', tag: 'Clássico' },
+        { id: 'neon', name: 'Néon Elétrico', class: 'card-theme-neon', tag: 'Dinâmico' },
+        { id: 'legend', name: 'Ícone Astral', class: 'card-theme-legend', tag: 'Lendário' },
+        { id: 'obsidian', name: 'Obsidiana Real', class: 'card-theme-obsidian', tag: 'Elite' }
+      ],
+
+      DIFFICULTIES: {
+        classic: {
+          id: 'classic',
+          name: 'Clássico',
+          desc: 'Progressão equilibrada, boas chances de transferência e evolução constante.',
+          growthMod: 1.15,
+          statMod: 1.12,
+          titleChanceMod: 1.15
+        },
+        realistic: {
+          id: 'realistic',
+          name: 'Carreira Realista',
+          desc: 'Evolução exigente, concorrência acirrada por títulos e declínio natural após os 31 anos.',
+          growthMod: 1.0,
+          statMod: 1.0,
+          titleChanceMod: 1.0
+        },
+        phenom: {
+          id: 'phenom',
+          name: 'Modo Fenômeno (Hardcore)',
+          desc: 'Apenas atuações históricas garantem Bola de Ouro e convocações. Pressão máxima.',
+          growthMod: 0.88,
+          statMod: 0.9,
+          titleChanceMod: 0.85
+        }
+      },
+
+      CLUBS: [
+        { id: 'san', name: 'Santos FC', country: 'Brasil', league: 'Brasileirão', tier: 1, prestige: 75, badge: '⚓' },
+        { id: 'flu', name: 'Fluminense', country: 'Brasil', league: 'Brasileirão', tier: 1, prestige: 76, badge: '🇭🇺' },
+        { id: 'spo', name: 'Sport Recife', country: 'Brasil', league: 'Brasileirão', tier: 1, prestige: 72, badge: '🦁' },
+        { id: 'aja', name: 'Ajax Amsterdam', country: 'Holanda', league: 'Eredivisie', tier: 1, prestige: 78, badge: '🏛️' },
+        { id: 'ben', name: 'SL Benfica', country: 'Portugal', league: 'Liga Portugal', tier: 1, prestige: 79, badge: '🦅' },
+        { id: 'riv', name: 'River Plate', country: 'Argentina', league: 'Liga Argentina', tier: 1, prestige: 77, badge: '🔴' },
+        { id: 'fla', name: 'CR Flamengo', country: 'Brasil', league: 'Brasileirão', tier: 2, prestige: 83, badge: '🔴⚫' },
+        { id: 'pal', name: 'SE Palmeiras', country: 'Brasil', league: 'Brasileirão', tier: 2, prestige: 83, badge: '🟢' },
+        { id: 'bvb', name: 'Borussia Dortmund', country: 'Alemanha', league: 'Bundesliga', tier: 2, prestige: 85, badge: '🐝' },
+        { id: 'atm', name: 'Atlético de Madrid', country: 'Espanha', league: 'LaLiga', tier: 2, prestige: 86, badge: '🛡️' },
+        { id: 'int', name: 'Inter de Milão', country: 'Itália', league: 'Serie A', tier: 2, prestige: 87, badge: '🐍' },
+        { id: 'ars', name: 'Arsenal FC', country: 'Inglaterra', league: 'Premier League', tier: 2, prestige: 87, badge: '🎯' },
+        { id: 'rma', name: 'Real Madrid', country: 'Espanha', league: 'LaLiga', tier: 3, prestige: 95, badge: '👑' },
+        { id: 'fcb', name: 'FC Barcelona', country: 'Espanha', league: 'LaLiga', tier: 3, prestige: 93, badge: '🔵🔴' },
+        { id: 'mci', name: 'Manchester City', country: 'Inglaterra', league: 'Premier League', tier: 3, prestige: 94, badge: '💠' },
+        { id: 'bay', name: 'Bayern de Munique', country: 'Alemanha', league: 'Bundesliga', tier: 3, prestige: 93, badge: '⭐' },
+        { id: 'psg', name: 'Paris Saint-Germain', country: 'França', league: 'Ligue 1', tier: 3, prestige: 91, badge: '🗼' },
+        { id: 'liv', name: 'Liverpool FC', country: 'Inglaterra', league: 'Premier League', tier: 3, prestige: 92, badge: '🔥' }
+      ],
+
+      DRAFT_MENTORS: [
+        { name: 'Relâmpago Carioca', role: 'Velocista', baseMin: 74, baseMax: 84, tag: 'Explosão' },
+        { name: 'Matador da Área', role: 'Artilheiro', baseMin: 75, baseMax: 85, tag: 'Precisão' },
+        { name: 'Maestro Clássico', role: 'Armador', baseMin: 74, baseMax: 84, tag: 'Visão 360°' },
+        { name: 'Mago das Ruas', role: 'Driblador', baseMin: 73, baseMax: 84, tag: 'Ginga' },
+        { name: 'Xerife Implacável', role: 'Defensor', baseMin: 72, baseMax: 83, tag: 'Desarme' },
+        { name: 'Titã Atlético', role: 'Potência', baseMin: 73, baseMax: 83, tag: 'Vigor' },
+        { name: 'Prodígio da Base', role: 'Joia Rara', baseMin: 76, baseMax: 86, tag: 'Potencial Elite' },
+        { name: 'Veterano Estrategista', role: 'Tático', baseMin: 71, baseMax: 81, tag: 'Regularidade' }
+      ],
+
+      ACHIEVEMENTS: [
+        {
+          id: 'first_title',
+          title: 'Primeiro Troféu na Estante',
+          desc: 'Conquiste seu primeiro título oficial na carreira.',
+          icon: 'fa-trophy',
+          category: 'Conquista',
+          check: (c) => c.totals.titles >= 1
+        },
+        {
+          id: 'intl_callup',
+          title: 'Orgulho da Nação',
+          desc: 'Seja convocado e atue pela Seleção Nacional.',
+          icon: 'fa-earth-americas',
+          category: 'Conquista',
+          check: (c) => c.totals.intlCaps >= 1
+        },
+        {
+          id: 'euro_giant',
+          title: 'Salto para a Elite',
+          desc: 'Jogue por um clube de prestígio internacional Tier 3.',
+          icon: 'fa-plane-departure',
+          category: 'Conquista',
+          check: (c) => c.seasons.some(s => s.clubTier === 3)
+        },
+        {
+          id: 'season_40ga',
+          title: 'Temporada Meteórica',
+          desc: 'Alcance 40 ou mais participações em gols (Gols + Assistências) em uma única temporada.',
+          icon: 'fa-fire-flame-curved',
+          category: 'Conquista',
+          check: (c) => c.seasons.some(s => (s.goals + s.assists) >= 40)
+        },
+        {
+          id: 'golden_boot',
+          title: 'Chuteira de Ouro',
+          desc: 'Seja o Artilheiro da temporada pelo menos uma vez.',
+          icon: 'fa-shoe-prints',
+          category: 'Conquista',
+          check: (c) => c.totals.goldenBoots >= 1
+        },
+        {
+          id: 'ballon_dor',
+          title: 'O Melhor do Mundo',
+          desc: 'Vença o prêmio de Melhor Jogador do Mundo (Bola de Ouro).',
+          icon: 'fa-crown',
+          category: 'Conquista',
+          check: (c) => c.totals.ballonDors >= 1
+        },
+        {
+          id: 'club_legend',
+          title: 'Ídolo Eterno do Clube',
+          desc: 'Dispute 10 ou mais temporadas defendendo o mesmo clube.',
+          icon: 'fa-shield-heart',
+          category: 'Conquista',
+          check: (c) => {
+            const counts = {};
+            c.seasons.forEach(s => { counts[s.clubName] = (counts[s.clubName] || 0) + 1; });
+            return Object.values(counts).some(v => v >= 10);
+          }
+        },
+        {
+          id: 'historic_95',
+          title: 'Lenda Histórica 95+',
+          desc: 'Alcance Overall 95 ou superior no auge da carreira.',
+          icon: 'fa-star',
+          category: 'Conquista',
+          check: (c) => c.peakOverall >= 95
+        },
+        {
+          id: 'chal_balanced',
+          title: 'Desafio: Atleta Total (Gullit Gang)',
+          desc: 'Tenha todos os 6 atributos principais com 80 ou mais simultaneamente.',
+          icon: 'fa-gem',
+          category: 'Desafio',
+          check: (c) => Object.values(c.attributes).every(v => v >= 80)
+        },
+        {
+          id: 'chal_defender_93',
+          title: 'Desafio: Muralha Absoluta',
+          desc: 'Atinja Overall 93+ jogando como Zagueiro (ZAG) ou Goleiro (GOL).',
+          icon: 'fa-fort-awesome',
+          category: 'Desafio',
+          check: (c) => (c.position === 'ZAG' || c.position === 'GOL') && c.peakOverall >= 93
+        },
+        {
+          id: 'chal_one_club',
+          title: 'Desafio: Lealdade Inabalável',
+          desc: 'Conquiste 10+ títulos jogando por apenas 1 clube em toda a carreira.',
+          icon: 'fa-handshake',
+          category: 'Desafio',
+          check: (c) => {
+            const uniqueClubs = new Set(c.seasons.map(s => s.clubName));
+            return uniqueClubs.size === 1 && c.totals.titles >= 10;
+          }
+        },
+        {
+          id: 'chal_500_goals',
+          title: 'Desafio: Clube dos 500 Gols',
+          desc: 'Marque 500 ou mais gols oficiais na carreira.',
+          icon: 'fa-futbol',
+          category: 'Desafio',
+          check: (c) => c.totals.goals >= 500
+        }
+      ],
+
+      HALL_OF_FAME: [
+        {
+          name: 'FraFut Originals',
+          handle: '@fragosuss',
+          role: 'Criador & Idealizador The Back Edition',
+          bio: 'Responsável pela visão criativa, direção do projeto e evolução do simulador de carreira FraFut: The Back Edition.',
+          badge: 'Fundador',
+          favPos: 'MEI',
+          icon: '👑'
+        }
+      ],
+
+      IDEALIZERS_SUPPORTERS: [
+        {
+          handle: '@fragosuss',
+          title: 'Idealizador & Criador Principal',
+          desc: 'Concepção original do universo FraFut: The Back Edition, identidade visual e direção criativa.',
+          badge: 'Idealizador',
+          icon: '👑'
+        },
+        {
+          handle: '@rochedos',
+          title: 'Apoiador Idealizador',
+          desc: 'Participação fundamental na concepção das ideias iniciais e no impulso para levantar o projeto.',
+          badge: 'Co-Idealizador',
+          icon: '💜'
+        },
+        {
+          handle: '@migs',
+          title: 'Apoiador Idealizador',
+          desc: 'Contribuição essencial desde a origem do conceito, ajudando a estruturar e tirar o FraFut do papel.',
+          badge: 'Co-Idealizador',
+          icon: '⚡'
+        }
+      ],
+
+      /* Lendas de referência para o Ranking Local Offline */
+      SEED_RANKING: [
+        {
+          id: 'seed_1',
+          isSeed: true,
+          name: 'R. Fenômeno (Ref.)',
+          nation: 'BR',
+          position: 'ATA',
+          shirtNumber: 9,
+          cardStyle: 'legend',
+          difficulty: 'realistic',
+          peakOverall: 97,
+          overall: 97,
+          attributes: { pace: 97, shooting: 98, passing: 84, dribbling: 96, defending: 45, physical: 88 },
+          totals: { matches: 616, goals: 414, assists: 128, titles: 18, ballonDors: 3, goldenBoots: 4, intlCaps: 98 },
+          seasonsCount: 16,
+          retired: true
+        },
+        {
+          id: 'seed_2',
+          isSeed: true,
+          name: 'Z. Maestro (Ref.)',
+          nation: 'FR',
+          position: 'MEI',
+          shirtNumber: 10,
+          cardStyle: 'purple',
+          difficulty: 'realistic',
+          peakOverall: 96,
+          overall: 96,
+          attributes: { pace: 83, shooting: 89, passing: 97, dribbling: 98, defending: 68, physical: 82 },
+          totals: { matches: 792, goals: 156, assists: 264, titles: 15, ballonDors: 2, goldenBoots: 0, intlCaps: 108 },
+          seasonsCount: 17,
+          retired: true
+        },
+        {
+          id: 'seed_3',
+          isSeed: true,
+          name: 'P. Maldini (Ref.)',
+          nation: 'IT',
+          position: 'ZAG',
+          shirtNumber: 3,
+          cardStyle: 'obsidian',
+          difficulty: 'realistic',
+          peakOverall: 95,
+          overall: 95,
+          attributes: { pace: 86, shooting: 58, passing: 84, dribbling: 78, defending: 98, physical: 90 },
+          totals: { matches: 902, goals: 33, assists: 43, titles: 26, ballonDors: 0, goldenBoots: 0, intlCaps: 126 },
+          seasonsCount: 20,
+          retired: true
+        },
+        {
+          id: 'seed_4',
+          isSeed: true,
+          name: 'L. Yashin (Ref.)',
+          nation: 'DE',
+          position: 'GOL',
+          shirtNumber: 1,
+          cardStyle: 'neon',
+          difficulty: 'phenom',
+          peakOverall: 95,
+          overall: 95,
+          attributes: { pace: 85, shooting: 45, passing: 84, dribbling: 82, defending: 97, physical: 91 },
+          totals: { matches: 812, goals: 0, assists: 4, titles: 14, ballonDors: 1, goldenBoots: 0, intlCaps: 78 },
+          seasonsCount: 18,
+          retired: true
+        }
+      ]
+    };
+
+    /* --------------------------------------------------------------------------
+     * 3. STORAGE SERVICE (Persistência Validada em LocalStorage)
+     * -------------------------------------------------------------------------- */
+    const StorageService = {
+      KEYS: {
+        CAREERS: 'frafut_back_edition_careers_v1',
+        ACTIVE_ID: 'frafut_back_edition_active_id_v1',
+        UNLOCKED: 'frafut_back_edition_achievements_v1',
+        SETTINGS: 'frafut_back_edition_settings_v1'
+      },
+
+      getCareers() {
+        try {
+          const raw = localStorage.getItem(this.KEYS.CAREERS);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.error('Erro ao ler carreiras:', err);
+          return [];
+        }
+      },
+
+      saveCareers(careers) {
+        try {
+          localStorage.setItem(this.KEYS.CAREERS, JSON.stringify(careers));
+          return true;
+        } catch (err) {
+          console.error('Erro ao salvar carreiras:', err);
+          return false;
+        }
+      },
+
+      upsertCareer(career) {
+        const list = this.getCareers();
+        const idx = list.findIndex(item => item.id === career.id);
+        if (idx >= 0) {
+          list[idx] = career;
+        } else {
+          list.unshift(career);
+        }
+        this.saveCareers(list);
+        this.setActiveCareerId(career.id);
+      },
+
+      deleteCareer(id) {
+        const list = this.getCareers().filter(c => c.id !== id);
+        this.saveCareers(list);
+        if (this.getActiveCareerId() === id) {
+          this.setActiveCareerId(list[0]?.id || null);
+        }
+      },
+
+      getActiveCareerId() {
+        return localStorage.getItem(this.KEYS.ACTIVE_ID) || null;
+      },
+
+      setActiveCareerId(id) {
+        if (id) localStorage.setItem(this.KEYS.ACTIVE_ID, id);
+        else localStorage.removeItem(this.KEYS.ACTIVE_ID);
+      },
+
+      getActiveCareer() {
+        const id = this.getActiveCareerId();
+        const list = this.getCareers();
+        return list.find(c => c.id === id) || list[0] || null;
+      },
+
+      getUnlockedAchievements() {
+        try {
+          const raw = localStorage.getItem(this.KEYS.UNLOCKED);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      },
+
+      unlockAchievementsForCareer(career) {
+        const current = new Set(this.getUnlockedAchievements());
+        const newlyUnlocked = [];
+        GameData.ACHIEVEMENTS.forEach(ach => {
+          if (!current.has(ach.id) && ach.check(career)) {
+            current.add(ach.id);
+            newlyUnlocked.push(ach);
+          }
+        });
+        if (newlyUnlocked.length > 0) {
+          localStorage.setItem(this.KEYS.UNLOCKED, JSON.stringify([...current]));
+        }
+        return newlyUnlocked;
+      },
+
+      getSettings() {
+        try {
+          const raw = localStorage.getItem(this.KEYS.SETTINGS);
+          const def = { reducedMotion: false, retireAge: 38 };
+          return raw ? { ...def, ...JSON.parse(raw) } : def;
+        } catch {
+          return { reducedMotion: false, retireAge: 38 };
+        }
+      },
+
+      saveSettings(settings) {
+        localStorage.setItem(this.KEYS.SETTINGS, JSON.stringify(settings));
+      },
+
+      exportBackup() {
+        return JSON.stringify({
+          app: 'FraFut: The Back Edition',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          careers: this.getCareers(),
+          unlockedAchievements: this.getUnlockedAchievements(),
+          settings: this.getSettings()
+        }, null, 2);
+      },
+
+      importBackup(jsonText) {
+        const data = JSON.parse(jsonText);
+        if (!data || !Array.isArray(data.careers)) {
+          throw new Error('Formato de backup inválido.');
+        }
+        this.saveCareers(data.careers);
+        if (Array.isArray(data.unlockedAchievements)) {
+          localStorage.setItem(this.KEYS.UNLOCKED, JSON.stringify(data.unlockedAchievements));
+        }
+        if (data.settings && typeof data.settings === 'object') {
+          this.saveSettings(data.settings);
+        }
+        if (data.careers.length > 0) {
+          this.setActiveCareerId(data.careers[0].id);
+        }
+      },
+
+      clearAll() {
+        Object.values(this.KEYS).forEach(k => localStorage.removeItem(k));
+      }
+    };
+
+    /* --------------------------------------------------------------------------
+     * 4. SIMULATION ENGINE (Overall, Draft, Temporadas & Transferências)
+     * -------------------------------------------------------------------------- */
+    const SimulationEngine = {
+      calculateOverall(positionCode, attributes) {
+        const pos = GameData.POSITIONS[positionCode] || GameData.POSITIONS.MEI;
+        const w = pos.weights;
+        const raw =
+          (attributes.pace || 60) * w.pace +
+          (attributes.shooting || 60) * w.shooting +
+          (attributes.passing || 60) * w.passing +
+          (attributes.dribbling || 60) * w.dribbling +
+          (attributes.defending || 60) * w.defending +
+          (attributes.physical || 60) * w.physical;
+        return Security.clamp(Math.round(raw), 50, 99);
+      },
+
+      generateDraftPool(positionCode) {
+        const shuffled = [...GameData.DRAFT_MENTORS].sort(() => Math.random() - 0.5).slice(0, 3);
+        return shuffled.map((mentor, idx) => {
+          const stats = {};
+          GameData.ATTRIBUTES.forEach(attr => {
+            let bonus = 0;
+            if (positionCode === 'ATA' && (attr.key === 'shooting' || attr.key === 'pace')) bonus = 4;
+            if (positionCode === 'MEI' && (attr.key === 'passing' || attr.key === 'dribbling')) bonus = 4;
+            if (positionCode === 'VOL' && (attr.key === 'passing' || attr.key === 'defending')) bonus = 4;
+            if (positionCode === 'LAT' && (attr.key === 'pace' || attr.key === 'defending')) bonus = 4;
+            if (positionCode === 'ZAG' && (attr.key === 'defending' || attr.key === 'physical')) bonus = 5;
+            if (positionCode === 'GOL' && (attr.key === 'defending' || attr.key === 'physical')) bonus = 5;
+
+            const val = mentor.baseMin + Math.floor(Math.random() * (mentor.baseMax - mentor.baseMin + 1)) + bonus;
+            stats[attr.key] = Security.clamp(val, 62, 92);
+          });
+          return {
+            id: `mentor_${idx}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            ...mentor,
+            stats
+          };
+        });
+      },
+
+      simulateSeason(career, focusAttr = 'balanced', transferClubId = null) {
+        const diff = GameData.DIFFICULTIES[career.difficulty] || GameData.DIFFICULTIES.realistic;
+        const pos = GameData.POSITIONS[career.position] || GameData.POSITIONS.MEI;
+
+        let currentClub = GameData.CLUBS.find(c => c.id === career.currentClubId) || GameData.CLUBS[0];
+        let transferNews = null;
+
+        if (transferClubId && transferClubId !== currentClub.id) {
+          const target = GameData.CLUBS.find(c => c.id === transferClubId);
+          if (target) {
+            currentClub = target;
+            career.currentClubId = target.id;
+            transferNews = `Transferência oficializada para o ${target.name} (${target.league})!`;
+          }
+        }
+
+        // Evolução de atributos baseada na idade, dificuldade e foco de treino
+        const newAttrs = { ...career.attributes };
+        const age = career.age;
+        let baseDelta = 0;
+        if (age <= 21) baseDelta = 3;
+        else if (age <= 25) baseDelta = 2;
+        else if (age <= 29) baseDelta = 1;
+        else if (age <= 32) baseDelta = 0;
+        else baseDelta = -2;
+
+        GameData.ATTRIBUTES.forEach(a => {
+          let delta = Math.round(baseDelta * diff.growthMod);
+          if (focusAttr === a.key) {
+            delta += age <= 30 ? 2 : 1;
+          } else if (focusAttr === 'balanced' && age <= 27 && Math.random() > 0.45) {
+            delta += 1;
+          }
+          // Pequena variação orgânica
+          delta += Math.floor(Math.random() * 2) - (age > 32 ? 1 : 0);
+          newAttrs[a.key] = Security.clamp(newAttrs[a.key] + delta, 50, 99);
+        });
+
+        career.attributes = newAttrs;
+        const newOvr = this.calculateOverall(career.position, newAttrs);
+        career.overall = newOvr;
+        if (newOvr > career.peakOverall) {
+          career.peakOverall = newOvr;
+        }
+
+        // Cálculo de jogos, gols, assistências e nota média
+        const matches = Security.clamp(34 + Math.floor(Math.random() * 19) + (currentClub.tier * 2), 28, 60);
+        const effRating = (newOvr * 0.65 + currentClub.prestige * 0.35) / 100;
+
+        const rawGoals =
+          matches *
+          pos.goalFactor *
+          (0.32 + (newAttrs.shooting / 100) * 0.58) *
+          effRating *
+          diff.statMod *
+          (0.85 + Math.random() * 0.35);
+
+        const rawAssists =
+          matches *
+          pos.assistFactor *
+          (0.25 + (newAttrs.passing / 100) * 0.52) *
+          effRating *
+          diff.statMod *
+          (0.85 + Math.random() * 0.35);
+
+        const goals = Math.max(0, Math.round(rawGoals));
+        const assists = Math.max(0, Math.round(rawAssists));
+        const avgRating = Number(
+          Math.min(9.8, Math.max(6.2, 6.4 + (newOvr - 70) * 0.065 + (goals + assists) / (matches * 2.4))).toFixed(2)
+        );
+
+        // Títulos conquistados na temporada
+        const titlesWon = [];
+        const leagueProb = Math.min(0.85, ((currentClub.prestige + newOvr) / 215) * diff.titleChanceMod);
+        if (Math.random() < leagueProb) {
+          titlesWon.push(`Campeão — ${currentClub.league}`);
+        }
+        if (Math.random() < leagueProb * 0.72) {
+          titlesWon.push(`Copa Nacional (${currentClub.country})`);
+        }
+        if (currentClub.tier >= 2 && Math.random() < leagueProb * 0.58) {
+          titlesWon.push(currentClub.country === 'Brasil' || currentClub.country === 'Argentina' ? 'Copa Libertadores' : 'Champions League');
+        }
+        if (titlesWon.some(t => t.includes('Champions') || t.includes('Libertadores')) && Math.random() < 0.65) {
+          titlesWon.push('Mundial de Clubes');
+        }
+
+        // Convocação Seleção & Prêmios Individuais
+        let intlCaps = 0;
+        let intlGoals = 0;
+        if (newOvr >= 81) {
+          intlCaps = 4 + Math.floor(Math.random() * 9);
+          intlGoals = Math.max(0, Math.round(intlCaps * pos.goalFactor * 0.45));
+          if (career.year % 4 === 2 && newOvr >= 86 && Math.random() < 0.32 * diff.titleChanceMod) {
+            titlesWon.push('Copa do Mundo FIFA');
+          }
+        }
+
+        const awardsWon = [];
+        const goldenBootThreshold = career.position === 'ATA' ? 32 : career.position === 'MEI' ? 24 : 18;
+        if (goals >= goldenBootThreshold && Math.random() < 0.75 * diff.titleChanceMod) {
+          awardsWon.push('Chuteira de Ouro');
+          career.totals.goldenBoots += 1;
+        }
+
+        const ballonDorScore = newOvr * 0.5 + (goals + assists) * 0.65 + titlesWon.length * 8;
+        if (newOvr >= 89 && ballonDorScore >= 104 && Math.random() < 0.62 * diff.titleChanceMod) {
+          awardsWon.push('Bola de Ouro (Melhor do Mundo)');
+          career.totals.ballonDors += 1;
+        }
+
+        // Registro da temporada
+        const seasonRecord = {
+          seasonNum: career.seasons.length + 1,
+          year: career.year,
+          age: career.age,
+          clubId: currentClub.id,
+          clubName: currentClub.name,
+          clubBadge: currentClub.badge,
+          clubTier: currentClub.tier,
+          league: currentClub.league,
+          overall: newOvr,
+          matches,
+          goals,
+          assists,
+          avgRating,
+          titles: titlesWon,
+          awards: awardsWon,
+          intlCaps,
+          intlGoals,
+          headline: transferNews || (awardsWon[0] ? `Temporada histórica: ${awardsWon[0]}!` : titlesWon[0] ? `Conquista de ${titlesWon[0]}` : `Regularidade sólida pelo ${currentClub.name}`)
+        };
+
+        career.seasons.push(seasonRecord);
+        career.totals.matches += matches;
+        career.totals.goals += goals;
+        career.totals.assists += assists;
+        career.totals.titles += titlesWon.length;
+        career.totals.intlCaps += intlCaps;
+        career.totals.intlGoals += intlGoals;
+        career.reputation = Security.clamp(
+          career.reputation + titlesWon.length * 4 + awardsWon.length * 8 + Math.round((avgRating - 6.8) * 4),
+          10,
+          100
+        );
+
+        // Avança ano e idade
+        career.age += 1;
+        career.year += 1;
+
+        // Gera propostas de transferência para próxima temporada
+        career.transferOffers = this.generateTransferOffers(career);
+
+        // Verifica idade máxima de aposentadoria
+        const settings = StorageService.getSettings();
+        if (career.age >= (settings.retireAge || 38)) {
+          this.retireCareer(career);
+        }
+
+        return seasonRecord;
+      },
+
+      generateTransferOffers(career) {
+        const eligible = GameData.CLUBS.filter(c => {
+          if (c.id === career.currentClubId) return false;
+          if (career.overall >= 88) return c.tier >= 2;
+          if (career.overall >= 80) return c.tier <= 3 && c.prestige <= career.overall + 8;
+          return c.tier === 1;
+        });
+        return eligible.sort(() => Math.random() - 0.5).slice(0, 3);
+      },
+
+      retireCareer(career) {
+        career.retired = true;
+        const score =
+          career.peakOverall * 2 +
+          career.totals.titles * 6 +
+          career.totals.ballonDors * 25 +
+          Math.round(career.totals.goals * 0.25);
+
+        if (score >= 340) career.legacyGrade = 'Ícone Imortal do Futebol';
+        else if (score >= 275) career.legacyGrade = 'Lenda Mundial';
+        else if (score >= 225) career.legacyGrade = 'Craque Consagrado';
+        else career.legacyGrade = 'Profissional Respeitado';
+      }
+    };
+
+    /* --------------------------------------------------------------------------
+     * 5. UI COMPONENTS (Cartas, Gráficos, Toasts & Modais)
+     * -------------------------------------------------------------------------- */
+    const UIComponents = {
+      toast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const colors = {
+          success: 'border-emerald-400/60 bg-fra-panel text-white',
+          error: 'border-rose-400/60 bg-fra-panel text-white',
+          achievement: 'border-fra-glow bg-gradient-to-r from-fra-intense to-fra-panel text-white shadow-[0_0_25px_rgba(166,107,255,0.5)]',
+          info: 'border-fra-glow/50 bg-fra-panel text-white'
+        };
+        const icons = {
+          success: 'fa-circle-check text-emerald-400',
+          error: 'fa-circle-exclamation text-rose-400',
+          achievement: 'fa-trophy text-amber-300',
+          info: 'fa-bolt text-fra-glow'
+        };
+
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto border rounded-2xl p-3.5 shadow-xl flex items-start gap-3 animate-pop ${colors[type] || colors.info}`;
+        el.innerHTML = `
+          <i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-base"></i>
+          <div class="text-xs font-medium leading-snug flex-1">${Security.escapeHTML(message)}</div>
+        `;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-8px)';
+          el.style.transition = 'all 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3800);
+      },
+
+      openModal({ title, bodyHTML, actions = [] }) {
+        const modal = document.getElementById('custom-modal');
+        const titleEl = document.getElementById('modal-title');
+        const bodyEl = document.getElementById('modal-body');
+        const actionsEl = document.getElementById('modal-actions');
+
+        titleEl.textContent = title;
+        bodyEl.innerHTML = bodyHTML;
+        actionsEl.innerHTML = '';
+
+        actions.forEach(act => {
+          const btn = document.createElement('button');
+          btn.className = act.primary
+            ? 'btn-fra px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider'
+            : 'px-4 py-2 rounded-xl bg-fra-bg2 border border-fra-dark hover:border-fra-glow text-xs font-semibold text-fra-muted hover:text-white transition';
+          btn.textContent = act.label;
+          btn.onclick = () => {
+            this.closeModal();
+            if (typeof act.onClick === 'function') act.onClick();
+          };
+          actionsEl.appendChild(btn);
+        });
+
+        document.getElementById('modal-close-btn').onclick = () => this.closeModal();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      },
+
+      closeModal() {
+        const modal = document.getElementById('custom-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      },
+
+      renderPlayerCard(player, { compact = false } = {}) {
+        const nation = GameData.NATIONS.find(n => n.code === player.nation) || GameData.NATIONS[0];
+        const club = GameData.CLUBS.find(c => c.id === player.currentClubId) || null;
+        const styleObj = GameData.CARD_STYLES.find(s => s.id === player.cardStyle) || GameData.CARD_STYLES[0];
+        const attrs = player.attributes || { pace: 70, shooting: 70, passing: 70, dribbling: 70, defending: 70, physical: 70 };
+        const ovr = player.overall || SimulationEngine.calculateOverall(player.position, attrs);
+
+        return `
+          <div class="fut-card ${styleObj.class} ${compact ? 'w-60 p-4' : 'w-full max-w-[290px] p-5'} mx-auto text-white">
+            <!-- Topo da Carta: OVR, Posição, Bandeira, Clube -->
+            <div class="flex items-start justify-between">
+              <div class="flex flex-col items-center leading-none">
+                <span class="font-sport font-bold ${compact ? 'text-4xl' : 'text-5xl'} text-white drop-shadow-[0_2px_10px_rgba(166,107,255,0.6)]">
+                  ${ovr}
+                </span>
+                <span class="font-sport font-bold text-sm tracking-widest text-fra-glow mt-1">
+                  ${Security.escapeHTML(player.position)}
+                </span>
+                <span class="text-xl mt-2" title="${Security.escapeHTML(nation.name)}">${nation.flag}</span>
+                ${club ? `<span class="text-lg mt-1" title="${Security.escapeHTML(club.name)}">${club.badge}</span>` : ''}
+              </div>
+
+              <!-- Silhueta / Avatar Esportivo Estilizado -->
+              <div class="relative flex-1 flex flex-col items-center justify-center pt-1">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-fra-glow/30 to-fra-deep/80 border border-fra-glow/40 flex items-center justify-center shadow-inner relative overflow-hidden">
+                  <i class="fa-solid fa-user-astronaut text-4xl sm:text-5xl text-white/90"></i>
+                  <span class="absolute bottom-1 right-2 font-sport text-xs font-bold bg-fra-primary/90 px-1.5 py-0.5 rounded text-white">
+                    #${Security.clamp(player.shirtNumber || 10, 1, 99)}
+                  </span>
+                </div>
+                <span class="mt-2 px-2.5 py-0.5 rounded-full bg-black/35 border border-fra-glow/30 text-[10px] font-semibold uppercase tracking-wider text-fra-glow">
+                  ${Security.escapeHTML(styleObj.tag)}
+                </span>
+              </div>
+            </div>
+
+            <!-- Nome do Atleta -->
+            <div class="mt-3 pt-2.5 border-t border-white/15 text-center">
+              <h3 class="font-sport font-bold ${compact ? 'text-lg' : 'text-xl'} uppercase tracking-wider truncate text-white">
+                ${Security.escapeHTML(player.name)}
+              </h3>
+              ${player.specialSkill ? `<p class="text-[11px] text-fra-glow truncate mt-0.5"><i class="fa-solid fa-sparkles mr-1"></i>${Security.escapeHTML(player.specialSkill)}</p>` : ''}
+            </div>
+
+            <!-- Grade de 6 Atributos -->
+            <div class="mt-3 pt-2.5 border-t border-white/15 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs font-sport">
+              ${GameData.ATTRIBUTES.map(a => `
+                <div class="flex items-center justify-between px-1.5 py-0.5 rounded bg-black/25">
+                  <span class="font-bold text-white">${attrs[a.key] ?? '--'}</span>
+                  <span class="text-fra-muted font-semibold tracking-wider">${a.short}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Rodapé da Carta: Perna Ruim & Status -->
+            <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-fra-muted px-1">
+              <span>Perna Ruim: <strong class="text-white">${'★'.repeat(player.weakFoot || 4)}</strong></span>
+              <span class="uppercase tracking-wider text-fra-glow font-bold">FRAFUT</span>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /* --------------------------------------------------------------------------
+     * 6. APP CONTROLLER & VIEWS
+     * -------------------------------------------------------------------------- */
+    const App = {
+      currentRoute: 'home',
+      playStep: 'setup', // 'setup' | 'draft' | 'career'
+      draftState: null,
+      rankingFilter: { pos: 'ALL', diff: 'ALL', sort: 'peakOverall' },
+      compareIds: { a: null, b: null },
+
+      init() {
+        const settings = StorageService.getSettings();
+        if (settings.reducedMotion) {
+          document.body.classList.add('reduce-motion');
+        }
+        this.navigate('home');
+      },
+
+      toggleMobileMenu() {
+        const menu = document.getElementById('mobile-menu');
+        menu.classList.toggle('hidden');
+      },
+
+      navigate(route, subStep = null) {
+        this.currentRoute = route;
+        if (subStep) this.playStep = subStep;
+
+        // Fecha menu mobile ao navegar
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+          mobileMenu.classList.add('hidden');
+        }
+
+        // Atualiza destaque nos botões de navegação
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const isActive = btn.getAttribute('data-nav') === route;
+          btn.className = isActive
+            ? 'nav-btn px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-fra-primary text-white shadow-[0_0_16px_rgba(113,53,200,0.6)] transition'
+            : 'nav-btn px-3 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider text-fra-muted hover:text-white hover:bg-fra-panel/80 transition';
+        });
+
+        this.render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      render() {
+        const root = document.getElementById('app-root');
+        if (!root) return;
+
+        switch (this.currentRoute) {
+          case 'home':
+            root.innerHTML = this.viewHome();
+            break;
+          case 'play':
+            root.innerHTML = this.viewPlay();
+            break;
+          case 'careers':
+            root.innerHTML = this.viewCareers();
+            break;
+          case 'ranking':
+            root.innerHTML = this.viewRanking();
+            break;
+          case 'compare':
+            root.innerHTML = this.viewCompare();
+            break;
+          case 'achievements':
+            root.innerHTML = this.viewAchievements();
+            break;
+          case 'hall':
+            root.innerHTML = this.viewHallOfFame();
+            break;
+          case 'settings':
+            root.innerHTML = this.viewSettings();
+            break;
+          default:
+            root.innerHTML = this.viewHome();
+        }
+      },
+
+      /* ------------------------------------------------------------------------
+       * VIEW 1: PÁGINA INICIAL
+       * ------------------------------------------------------------------------ */
+      viewHome() {
+        const activeCareer = StorageService.getActiveCareer();
+        const allCareers = StorageService.getCareers();
+        const unlockedCount = StorageService.getUnlockedAchievements().length;
+        const totalAch = GameData.ACHIEVEMENTS.length;
+
+        const showcasePlayer = activeCareer || {
+          name: 'Lucas Almeida',
+          nation: 'BR',
+          position: 'ATA',
+          shirtNumber: 9,
+          cardStyle: 'legend',
+          weakFoot: 5,
+          specialSkill: 'Chute Colocado Letal',
+          currentClubId: 'rma',
+          overall: 96,
+          attributes: { pace: 97, shooting: 96, passing: 89, dribbling: 95, defending: 48, physical: 88 }
+        };
+
+        return `
+          <div class="space-y-10 animate-view">
+            <!-- HERO SECTION -->
+            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fra-panel via-fra-bg2 to-fra-deep border border-fra-glow/35 p-6 sm:p-10 lg:p-12 shadow-2xl">
+              <div class="absolute -top-24 -right-24 w-80 h-80 bg-fra-primary/25 rounded-full blur-3xl pointer-events-none"></div>
+              <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-fra-glow/15 rounded-full blur-3xl pointer-events-none"></div>
+
+              <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                  <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-fra-dark/90 border border-fra-glow/40 text-xs font-bold uppercase tracking-widest text-fra-glow">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Simulador de Carreira • Nova Edição</span>
+                  </div>
+
+                  <h1 class="font-sport font-bold text-3xl sm:text-5xl lg:text-6xl leading-tight text-white">
+                    Construa Sua Lenda no <span class="text-transparent bg-clip-text bg-gradient-to-r from-fra-glow to-purple-300">FraFut: The Back Edition</span>
+                  </h1>
+
+                  <p class="text-sm sm:text-base text-fra-muted max-w-2xl leading-relaxed">
+                    Crie seu atleta, monte seus atributos através do <strong>Draft de Mentores</strong>, evolua temporada após temporada, conquiste títulos continentais, vença a Bola de Ouro e eternize seu nome no Ranking.
+                  </p>
+
+                  <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <button onclick="App.startNewCareerFlow()" class="btn-fra px-6 py-3.5 rounded-2xl font-sport font-bold text-sm sm:text-base uppercase tracking-wider inline-flex items-center gap-2.5 shadow-lg">
+                      <i class="fa-solid fa-play"></i>
+                      <span>Iniciar Nova Carreira</span>
+                    </button>
+
+                    ${activeCareer ? `
+                      <button onclick="App.continueActiveCareer()" class="px-5 py-3.5 rounded-2xl bg-fra-dark/90 hover:bg-fra-intense/60 border border-fra-glow/50 font-sport font-bold text-sm uppercase tracking-wider text-white inline-flex items-center gap-2 transition">
+                        <i class="fa-solid fa-forward-step text-fra-glow"></i>
+                        <span>Continuar (${Security.escapeHTML(activeCareer.name)})</span>
+                      </button>
+                    ` : ''}
+                  </div>
+
+                  <!-- INDICADORES RÁPIDOS -->
+                  <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-4 max-w-lg">
+                    <div class="bg-fra-bg/70 border border-fra-dark rounded-2xl p-3.5">
+                      <div class="font-sport text-2xl font-bold text-white">${allCareers.length}</div>
+                      <div class="text-[11px] text-fra-muted uppercase tracking-wider">Carreiras Salvas</div>
+                    </div>
+                    <div class="bg-fra-bg/70 border border-fra-dark rounded-2xl p-3.5">
+                      <div class="font-sport text-2xl font-bold text-fra-glow">${unlockedCount}/${totalAch}</div>
+                      <div class="text-[11px] text-fra-muted uppercase tracking-wider">Conquistas</div>
+                    </div>
+                    <div class="bg-fra-bg/70 border border-fra-dark rounded-2xl p-3.5">
+                      <div class="font-sport text-2xl font-bold text-white">6</div>
+                      <div class="text-[11px] text-fra-muted uppercase tracking-wider">Posições Ativas</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CARTA EM DESTAQUE -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                  ${UIComponents.renderPlayerCard(showcasePlayer)}
+                  <span class="mt-3 text-xs text-fra-muted">
+                    ${activeCareer ? 'Atleta Ativo em Carreira' : 'Carta Exemplo — Modo Fenômeno'}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <!-- FLUXO DO JOGO EM 4 PASSOS -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div onclick="App.startNewCareerFlow()" class="cursor-pointer bg-fra-panel border border-fra-dark rounded-2xl p-5 glow-purple-hover">
+                <div class="w-10 h-10 rounded-xl bg-fra-primary/25 border border-fra-glow/40 flex items-center justify-center text-fra-glow font-sport font-bold mb-3">01</div>
+                <h3 class="font-sport font-bold text-lg text-white">Criação & Estilo</h3>
+                <p class="text-xs text-fra-muted mt-1 leading-relaxed">Defina nome, nacionalidade, posição, camisa, dificuldade e a moldura exclusiva da sua carta.</p>
+              </div>
+
+              <div onclick="App.navigate('play', 'draft')" class="cursor-pointer bg-fra-panel border border-fra-dark rounded-2xl p-5 glow-purple-hover">
+                <div class="w-10 h-10 rounded-xl bg-fra-primary/25 border border-fra-glow/40 flex items-center justify-center text-fra-glow font-sport font-bold mb-3">02</div>
+                <h3 class="font-sport font-bold text-lg text-white">Draft de Atributos</h3>
+                <p class="text-xs text-fra-muted mt-1 leading-relaxed">Escolha estrategicamente cada atributo a partir de mentores sorteados em 6 rodadas.</p>
+              </div>
+
+              <div onclick="App.navigate('play', 'career')" class="cursor-pointer bg-fra-panel border border-fra-dark rounded-2xl p-5 glow-purple-hover">
+                <div class="w-10 h-10 rounded-xl bg-fra-primary/25 border border-fra-glow/40 flex items-center justify-center text-fra-glow font-sport font-bold mb-3">03</div>
+                <h3 class="font-sport font-bold text-lg text-white">Simulação de Carreira</h3>
+                <p class="text-xs text-fra-muted mt-1 leading-relaxed">Simule temporadas, negocie transferências, dispute copas e busque a Bola de Ouro.</p>
+              </div>
+
+              <div onclick="App.navigate('ranking')" class="cursor-pointer bg-fra-panel border border-fra-dark rounded-2xl p-5 glow-purple-hover">
+                <div class="w-10 h-10 rounded-xl bg-fra-primary/25 border border-fra-glow/40 flex items-center justify-center text-fra-glow font-sport font-bold mb-3">04</div>
+                <h3 class="font-sport font-bold text-lg text-white">Ranking & Comparador</h3>
+                <p class="text-xs text-fra-muted mt-1 leading-relaxed">Compare suas lendas lado a lado e acompanhe sua posição no ranking por posição e modo.</p>
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      /* ------------------------------------------------------------------------
+       * FLUXO DE JOGO (SETUP -> DRAFT -> SIMULAÇÃO DE CARREIRA)
+       * ------------------------------------------------------------------------ */
+      startNewCareerFlow() {
+        this.draftState = {
+          name: '',
+          nation: 'BR',
+          position: 'ATA',
+          shirtNumber: 9,
+          weakFoot: 4,
+          specialSkill: GameData.SPECIAL_SKILLS[0],
+          cardStyle: 'purple',
+          difficulty: 'realistic',
+          startingClubId: 'san',
+          attributes: {},
+          lockedAttrs: [],
+          round: 1,
+          pool: SimulationEngine.generateDraftPool('ATA')
+        };
+        this.navigate('play', 'setup');
+      },
+
+      continueActiveCareer() {
+        const active = StorageService.getActiveCareer();
+        if (!active) {
+          this.startNewCareerFlow();
+          return;
+        }
+        this.navigate('play', 'career');
+      },
+
+      viewPlay() {
+        const subTabs = `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-fra-panel/80 border border-fra-dark rounded-2xl p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="App.navigate('play', 'setup')" class="px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition ${this.playStep === 'setup' ? 'bg-fra-primary text-white shadow' : 'text-fra-muted hover:text-white'}">
+                1. Configuração
+              </button>
+              <button onclick="App.navigate('play', 'draft')" class="px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition ${this.playStep === 'draft' ? 'bg-fra-primary text-white shadow' : 'text-fra-muted hover:text-white'}">
+                2. Draft
+              </button>
+              <button onclick="App.navigate('play', 'career')" class="px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition ${this.playStep === 'career' ? 'bg-fra-primary text-white shadow' : 'text-fra-muted hover:text-white'}">
+                3. Carreira Ativa
+              </button>
+            </div>
+            <button onclick="App.startNewCareerFlow()" class="text-xs text-fra-glow hover:underline font-semibold px-2">
+              <i class="fa-solid fa-plus mr-1"></i>Nova Carreira
+            </button>
+          </div>
+        `;
+
+        if (this.playStep === 'setup') return subTabs + this.renderSetupStep();
+        if (this.playStep === 'draft') return subTabs + this.renderDraftStep();
+        return subTabs + this.renderCareerStep();
+      },
+
+      renderSetupStep() {
+        if (!this.draftState) {
+          this.draftState = {
+            name: '',
+            nation: 'BR',
+            position: 'ATA',
+            shirtNumber: 9,
+            weakFoot: 4,
+            specialSkill: GameData.SPECIAL_SKILLS[0],
+            cardStyle: 'purple',
+            difficulty: 'realistic',
+            startingClubId: 'san',
+            attributes: {},
+            lockedAttrs: [],
+            round: 1,
+            pool: SimulationEngine.generateDraftPool('ATA')
+          };
+        }
+
+        const d = this.draftState;
+        const tier1Clubs = GameData.CLUBS.filter(c => c.tier === 1);
+
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start animate-view">
+            <!-- FORMULÁRIO DE CONFIGURAÇÃO -->
+            <form onsubmit="App.submitSetup(event)" class="lg:col-span-7 bg-fra-panel border border-fra-dark rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-fra-glow">Etapa 1 de 3</span>
+                <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white mt-1">Configuração do Atleta</h2>
+                <p class="text-xs text-fra-muted mt-1">Personalize a identidade do seu jogador antes de entrar no Draft de Atributos.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-fra-muted mb-1.5">Nome do Jogador *</label>
+                  <input
+                    id="cfg-name"
+                    type="text"
+                    maxlength="28"
+                    required
+                    value="${Security.escapeHTML(d.name)}"
+                    oninput="App.draftState.name = this.value; App.refreshSetupPreview()"
+                    placeholder="Ex: Gabriel Costa"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark focus:border-fra-glow focus:outline-none text-sm text-white"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-fra-muted mb-1.5">Nacionalidade</label>
+                  <select
+                    id="cfg-nation"
+                    onchange="App.draftState.nation = this.value; App.refreshSetupPreview()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark focus:border-fra-glow focus:outline-none text-sm text-white"
+                  >
+                    ${GameData.NATIONS.map(n => `
+                      <option value="${n.code}" ${d.nation === n.code ? 'selected' : ''}>${n.flag} ${n.name}</option>
+                    `).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-fra-muted mb-1.5">Posição</label>
+                  <select
+                    id="cfg-pos"
+                    onchange="App.draftState.position = this.value; App.draftState.pool = SimulationEngine.generateDraftPool(this.value); App.refreshSetupPreview()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark focus:border-fra-glow focus:outline-none text-sm text-white"
+                  >
+                    ${Object.values(GameData.POSITIONS).map(p => `
+                      <option value="${p.code}" ${d.position === p.code ? 'selected' : ''}>${p.code} — ${p.label}</option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-fra-muted mb-1.5">Número da Camisa</label>
+                  <input
+                    id="cfg-shirt"
+                    type="number"
+                    min="1"
+                    max="99"
+                    value="${d.shirtNumber}"
+                    oninput="App.draftState.shirtNumber = Security.clamp(this.value, 1, 99); App.refreshSetupPreview()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark focus:border-fra-glow focus:outline-none text-sm text-white"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-fra-muted mb-1.5">Perna Ruim</label>
+                  <select
+                    id="cfg-wf"
+                    onchange="App.draftState.weakFoot = Number(this.value); App.refreshSetupPreview()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark focus:border-fra-glow focus:outline-none text-sm text-white"
+                  >
+                    ${[3, 4, 5].map(wf => `<option value="${wf}" ${d.weakFoot === wf ? 'selected' : ''}>${wf} Estrelas (${'★'.repeat(wf)})</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-fra-muted mb-1.5">Clube de Estreia</label>
+                  <select
+                    id="cfg-club"
+                    onchange="App.draftState.startingClubId = this.value; App.refreshSetupPreview()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark focus:border-fra-glow focus:outline-none text-sm text-white"
+                  >
+                    ${tier1Clubs.map(c => `
+                      <option value="${c.id}" ${d.startingClubId === c.id ? 'selected' : ''}>${c.badge} ${c.name} (${c.league})</option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-fra-muted mb-1.5">Habilidade Especial</label>
+                  <select
+                    id="cfg-skill"
+                    onchange="App.draftState.specialSkill = this.value; App.refreshSetupPreview()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark focus:border-fra-glow focus:outline-none text-sm text-white"
+                  >
+                    ${GameData.SPECIAL_SKILLS.map(s => `
+                      <option value="${Security.escapeHTML(s)}" ${d.specialSkill === s ? 'selected' : ''}>${Security.escapeHTML(s)}</option>
+                    `).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <!-- ESTILO VISUAL DA CARTA -->
+              <div>
+                <label class="block text-xs font-semibold text-fra-muted mb-2">Estilo Visual da Carta</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  ${GameData.CARD_STYLES.map(st => `
+                    <button
+                      type="button"
+                      onclick="App.draftState.cardStyle = '${st.id}'; App.render()"
+                      class="p-2.5 rounded-xl border text-left transition ${d.cardStyle === st.id ? 'border-fra-glow bg-fra-primary/30 text-white' : 'border-fra-dark bg-fra-bg2 text-fra-muted hover:text-white'}"
+                    >
+                      <div class="text-xs font-bold">${st.tag}</div>
+                      <div class="text-[11px] truncate">${st.name}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- DIFICULDADE -->
+              <div>
+                <label class="block text-xs font-semibold text-fra-muted mb-2">Modo de Dificuldade</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  ${Object.values(GameData.DIFFICULTIES).map(diff => `
+                    <button
+                      type="button"
+                      onclick="App.draftState.difficulty = '${diff.id}'; App.render()"
+                      class="p-3 rounded-xl border text-left transition ${d.difficulty === diff.id ? 'border-fra-glow bg-fra-primary/30 text-white' : 'border-fra-dark bg-fra-bg2 text-fra-muted hover:text-white'}"
+                    >
+                      <div class="font-sport font-bold text-sm">${diff.name}</div>
+                      <div class="text-[11px] mt-1 leading-snug opacity-85">${diff.desc}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button type="submit" class="btn-fra w-full sm:w-auto px-7 py-3.5 rounded-2xl font-sport font-bold text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2">
+                  <span>Avançar para o Draft</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </form>
+
+            <!-- PRÉ-VISUALIZAÇÃO DA CARTA EM TEMPO REAL -->
+            <div class="lg:col-span-5 flex flex-col items-center bg-fra-panel/60 border border-fra-dark rounded-3xl p-6">
+              <span class="text-xs font-bold uppercase tracking-widest text-fra-glow mb-4">Prévia da Carta</span>
+              <div id="setup-card-preview">
+                ${UIComponents.renderPlayerCard({
+                  name: d.name || 'Seu Atleta',
+                  nation: d.nation,
+                  position: d.position,
+                  shirtNumber: d.shirtNumber,
+                  weakFoot: d.weakFoot,
+                  specialSkill: d.specialSkill,
+                  cardStyle: d.cardStyle,
+                  currentClubId: d.startingClubId,
+                  overall: 75,
+                  attributes: { pace: 75, shooting: 75, passing: 75, dribbling: 75, defending: 75, physical: 75 }
+                })}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      refreshSetupPreview() {
+        const container = document.getElementById('setup-card-preview');
+        if (!container || !this.draftState) return;
+        const d = this.draftState;
+        container.innerHTML = UIComponents.renderPlayerCard({
+          name: d.name || 'Seu Atleta',
+          nation: d.nation,
+          position: d.position,
+          shirtNumber: d.shirtNumber,
+          weakFoot: d.weakFoot,
+          specialSkill: d.specialSkill,
+          cardStyle: d.cardStyle,
+          currentClubId: d.startingClubId,
+          overall: 75,
+          attributes: { pace: 75, shooting: 75, passing: 75, dribbling: 75, defending: 75, physical: 75 }
+        });
+      },
+
+      submitSetup(e) {
+        e.preventDefault();
+        if (!this.draftState) return;
+        this.draftState.name = Security.sanitizeName(this.draftState.name);
+        this.draftState.attributes = {};
+        this.draftState.lockedAttrs = [];
+        this.draftState.round = 1;
+        this.draftState.pool = SimulationEngine.generateDraftPool(this.draftState.position);
+        this.navigate('play', 'draft');
+      },
+
+      /* ------------------------------------------------------------------------
+       * ETAPA 2: DRAFT DE ATRIBUTOS EM 6 RODADAS
+       * ------------------------------------------------------------------------ */
+      renderDraftStep() {
+        if (!this.draftState) {
+          this.startNewCareerFlow();
+          return this.renderSetupStep();
+        }
+
+        const d = this.draftState;
+        const completedCount = d.lockedAttrs.length;
+        const isComplete = completedCount >= 6;
+
+        const previewAttrs = {};
+        GameData.ATTRIBUTES.forEach(a => {
+          previewAttrs[a.key] = d.attributes[a.key] ?? 65;
+        });
+        const currentOvr = SimulationEngine.calculateOverall(d.position, previewAttrs);
+
+        return `
+          <div class="space-y-6 animate-view">
+            <!-- BARRA DE PROGRESSO DO DRAFT -->
+            <div class="bg-fra-panel border border-fra-dark rounded-3xl p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-widest text-fra-glow">Etapa 2 de 3 • Draft Interativo</span>
+                  <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white mt-0.5">
+                    ${isComplete ? 'Draft Concluído!' : `Rodada ${d.round} de 6 — Escolha um Atributo`}
+                  </h2>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="text-right">
+                    <div class="text-[11px] uppercase text-fra-muted">Overall Calculado</div>
+                    <div class="font-sport text-3xl font-bold text-fra-glow">${currentOvr}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- INDICADORES DOS 6 ATRIBUTOS -->
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-5">
+                ${GameData.ATTRIBUTES.map(a => {
+                  const isLocked = d.lockedAttrs.includes(a.key);
+                  return `
+                    <div class="p-2.5 rounded-xl border text-center transition ${isLocked ? 'bg-fra-primary/30 border-fra-glow text-white' : 'bg-fra-bg2 border-fra-dark text-fra-muted'}">
+                      <div class="text-[11px] font-bold uppercase">${a.short}</div>
+                      <div class="font-sport text-lg font-bold mt-0.5">${isLocked ? d.attributes[a.key] : '--'}</div>
+                      <div class="text-[10px]">${isLocked ? 'Preenchido' : 'Disponível'}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <!-- OPÇÕES DE MENTORES DO DRAFT -->
+              <div class="lg:col-span-8 space-y-4">
+                ${isComplete ? `
+                  <div class="bg-fra-panel border border-fra-glow/50 rounded-3xl p-8 text-center space-y-4 animate-pop">
+                    <div class="w-16 h-16 rounded-2xl bg-fra-primary/30 border border-fra-glow mx-auto flex items-center justify-center text-3xl text-fra-glow">
+                      <i class="fa-solid fa-check-double"></i>
+                    </div>
+                    <h3 class="font-sport text-2xl font-bold text-white">Ficha Técnica Finalizada!</h3>
+                    <p class="text-sm text-fra-muted max-w-md mx-auto">
+                      Todos os 6 atributos foram definidos. Seu atleta iniciará a carreira profissional com Overall <strong>${currentOvr}</strong>.
+                    </p>
+                    <button onclick="App.finalizeDraftAndStartCareer()" class="btn-fra px-8 py-4 rounded-2xl font-sport font-bold text-base uppercase tracking-wider inline-flex items-center gap-2 shadow-xl">
+                      <i class="fa-solid fa-futbol"></i>
+                      <span>Assinar Contrato & Iniciar Carreira</span>
+                    </button>
+                  </div>
+                ` : `
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    ${d.pool.map(mentor => `
+                      <div class="bg-fra-panel border border-fra-dark hover:border-fra-glow/70 rounded-3xl p-5 flex flex-col justify-between transition animate-pop">
+                        <div>
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-fra-primary/30 border border-fra-glow/40 text-[10px] font-bold uppercase text-fra-glow">
+                              ${Security.escapeHTML(mentor.tag)}
+                            </span>
+                            <span class="text-xs text-fra-muted">${Security.escapeHTML(mentor.role)}</span>
+                          </div>
+                          <h3 class="font-sport font-bold text-lg text-white mt-2.5">${Security.escapeHTML(mentor.name)}</h3>
+                          <p class="text-[11px] text-fra-muted mt-1">Selecione qual atributo disponível deseja absorver deste mentor:</p>
+
+                          <div class="mt-4 space-y-2">
+                            ${GameData.ATTRIBUTES.map(a => {
+                              const alreadyPicked = d.lockedAttrs.includes(a.key);
+                              const val = mentor.stats[a.key];
+                              return `
+                                <button
+                                  type="button"
+                                  ${alreadyPicked ? 'disabled' : `onclick="App.pickDraftAttribute('${mentor.id}', '${a.key}')"`}
+                                  class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+                                    alreadyPicked
+                                      ? 'bg-fra-bg/40 border-fra-dark/40 text-fra-muted/40 cursor-not-allowed line-through'
+                                      : 'bg-fra-bg2 border-fra-dark hover:border-fra-glow hover:bg-fra-primary/25 text-white'
+                                  }"
+                                >
+                                  <span><i class="fa-solid ${a.icon} mr-1.5 text-fra-glow"></i>${a.label}</span>
+                                  <span class="font-sport font-bold text-sm text-fra-glow">${val}</span>
+                                </button>
+                              `;
+                            }).join('')}
+                          </div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+              <!-- FICHA DO JOGADOR EM TEMPO REAL -->
+              <div class="lg:col-span-4 flex flex-col items-center">
+                ${UIComponents.renderPlayerCard({
+                  name: d.name,
+                  nation: d.nation,
+                  position: d.position,
+                  shirtNumber: d.shirtNumber,
+                  weakFoot: d.weakFoot,
+                  specialSkill: d.specialSkill,
+                  cardStyle: d.cardStyle,
+                  currentClubId: d.startingClubId,
+                  overall: currentOvr,
+                  attributes: previewAttrs
+                })}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      pickDraftAttribute(mentorId, attrKey) {
+        const d = this.draftState;
+        if (!d || d.lockedAttrs.includes(attrKey)) return;
+        const mentor = d.pool.find(m => m.id === mentorId);
+        if (!mentor) return;
+
+        d.attributes[attrKey] = mentor.stats[attrKey];
+        d.lockedAttrs.push(attrKey);
+        d.round += 1;
+
+        const attrObj = GameData.ATTRIBUTES.find(a => a.key === attrKey);
+        UIComponents.toast(`${attrObj?.label}: ${mentor.stats[attrKey]} adicionado!`, 'success');
+
+        if (d.lockedAttrs.length < 6) {
+          d.pool = SimulationEngine.generateDraftPool(d.position);
+        }
+        this.render();
+      },
+
+      finalizeDraftAndStartCareer() {
+        const d = this.draftState;
+        if (!d || d.lockedAttrs.length < 6) return;
+
+        const ovr = SimulationEngine.calculateOverall(d.position, d.attributes);
+        const career = {
+          id: `career_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          createdAt: new Date().toISOString(),
+          name: d.name,
+          nation: d.nation,
+          position: d.position,
+          shirtNumber: d.shirtNumber,
+          weakFoot: d.weakFoot,
+          specialSkill: d.specialSkill,
+          cardStyle: d.cardStyle,
+          difficulty: d.difficulty,
+          currentClubId: d.startingClubId,
+          age: 18,
+          year: 2026,
+          overall: ovr,
+          peakOverall: ovr,
+          reputation: 45,
+          attributes: { ...d.attributes },
+          seasons: [],
+          totals: {
+            matches: 0,
+            goals: 0,
+            assists: 0,
+            titles: 0,
+            ballonDors: 0,
+            goldenBoots: 0,
+            intlCaps: 0,
+            intlGoals: 0
+          },
+          transferOffers: SimulationEngine.generateTransferOffers({
+            currentClubId: d.startingClubId,
+            overall: ovr
+          }),
+          retired: false,
+          legacyGrade: ''
+        };
+
+        StorageService.upsertCareer(career);
+        const unlocked = StorageService.unlockAchievementsForCareer(career);
+        unlocked.forEach(a => UIComponents.toast(`Conquista Desbloqueada: ${a.title}!`, 'achievement'));
+
+        this.draftState = null;
+        UIComponents.toast(`Carreira iniciada para ${career.name}!`, 'success');
+        this.navigate('play', 'career');
+      },
+
+      /* ------------------------------------------------------------------------
+       * ETAPA 3: SIMULAÇÃO DE CARREIRA TEMPORADA A TEMPORADA
+       * ------------------------------------------------------------------------ */
+      renderCareerStep() {
+        const career = StorageService.getActiveCareer();
+        if (!career) {
+          return `
+            <div class="bg-fra-panel border border-fra-dark rounded-3xl p-8 text-center space-y-4 animate-view">
+              <i class="fa-solid fa-futbol text-4xl text-fra-glow"></i>
+              <h2 class="font-sport text-2xl font-bold text-white">Nenhuma Carreira Ativa</h2>
+              <p class="text-sm text-fra-muted max-w-md mx-auto">Inicie uma nova carreira e passe pelo Draft para simular temporadas.</p>
+              <button onclick="App.startNewCareerFlow()" class="btn-fra px-6 py-3 rounded-2xl font-sport font-bold text-sm uppercase tracking-wider">
+                Criar Novo Jogador
+              </button>
+            </div>
+          `;
+        }
+
+        const club = GameData.CLUBS.find(c => c.id === career.currentClubId) || GameData.CLUBS[0];
+        const diff = GameData.DIFFICULTIES[career.difficulty] || GameData.DIFFICULTIES.realistic;
+        const lastSeason = career.seasons[career.seasons.length - 1] || null;
+
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-view">
+            <!-- COLUNA ESQUERDA: CARTA E ESTATÍSTICAS TOTAIS -->
+            <div class="lg:col-span-4 space-y-4">
+              ${UIComponents.renderPlayerCard(career)}
+
+              <div class="bg-fra-panel border border-fra-dark rounded-3xl p-5 space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-fra-muted">Clube Atual</span>
+                  <span class="font-bold text-white">${club.badge} ${Security.escapeHTML(club.name)}</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-fra-muted">Idade / Ano</span>
+                  <span class="font-bold text-white">${career.age} anos (${career.year})</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-fra-muted">Dificuldade</span>
+                  <span class="font-bold text-fra-glow">${Security.escapeHTML(diff.name)}</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-fra-muted">Reputação Mundial</span>
+                  <span class="font-bold text-white">${career.reputation}/100</span>
+                </div>
+
+                <!-- BARRAS DE ATRIBUTOS -->
+                <div class="pt-3 border-t border-fra-dark space-y-2">
+                  ${GameData.ATTRIBUTES.map(a => {
+                    const val = career.attributes[a.key];
+                    return `
+                      <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                          <span class="text-fra-muted">${a.label}</span>
+                          <span class="font-sport font-bold text-white">${val}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-fra-bg2 rounded-full overflow-hidden">
+                          <div class="h-full bg-gradient-to-r from-fra-primary to-fra-glow rounded-full transition-all duration-500" style="width: ${val}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- COLUNA DIREITA: PAINEL DE SIMULAÇÃO & HISTÓRICO DE TEMPORADAS -->
+            <div class="lg:col-span-8 space-y-6">
+              <!-- RESUMO NUMÉRICO DA CARREIRA -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-fra-panel border border-fra-dark rounded-2xl p-4">
+                  <div class="text-[11px] uppercase text-fra-muted">Jogos</div>
+                  <div class="font-sport text-2xl sm:text-3xl font-bold text-white mt-0.5">${career.totals.matches}</div>
+                </div>
+                <div class="bg-fra-panel border border-fra-dark rounded-2xl p-4">
+                  <div class="text-[11px] uppercase text-fra-muted">Gols</div>
+                  <div class="font-sport text-2xl sm:text-3xl font-bold text-fra-glow mt-0.5">${career.totals.goals}</div>
+                </div>
+                <div class="bg-fra-panel border border-fra-dark rounded-2xl p-4">
+                  <div class="text-[11px] uppercase text-fra-muted">Assistências</div>
+                  <div class="font-sport text-2xl sm:text-3xl font-bold text-white mt-0.5">${career.totals.assists}</div>
+                </div>
+                <div class="bg-fra-panel border border-fra-dark rounded-2xl p-4">
+                  <div class="text-[11px] uppercase text-fra-muted">Títulos / B. Ouro</div>
+                  <div class="font-sport text-2xl sm:text-3xl font-bold text-amber-300 mt-0.5">${career.totals.titles} <span class="text-sm text-fra-muted">/ ${career.totals.ballonDors}</span></div>
+                </div>
+              </div>
+
+              <!-- CONTROLES DA PRÓXIMA TEMPORADA OU RELATÓRIO DE APOSENTADORIA -->
+              ${career.retired ? `
+                <div class="bg-gradient-to-br from-fra-intense/50 to-fra-panel border border-fra-glow rounded-3xl p-6 sm:p-8 space-y-4 animate-pop">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fra-primary/40 border border-fra-glow text-xs font-bold uppercase text-white">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Carreira Encerrada</span>
+                  </div>
+                  <h3 class="font-sport text-2xl sm:text-3xl font-bold text-white">Status de Legado: ${Security.escapeHTML(career.legacyGrade)}</h3>
+                  <p class="text-sm text-fra-muted">
+                    ${Security.escapeHTML(career.name)} pendurou as chuteiras aos ${career.age} anos após ${career.seasons.length} temporadas profissionais, alcançando Overall máximo de <strong>${career.peakOverall}</strong>.
+                  </p>
+                  <div class="flex flex-wrap gap-3 pt-2">
+                    <button onclick="App.startNewCareerFlow()" class="btn-fra px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      Iniciar Nova Carreira
+                    </button>
+                    <button onclick="App.navigate('ranking')" class="px-5 py-3 rounded-xl bg-fra-bg2 border border-fra-dark hover:border-fra-glow text-xs font-bold uppercase tracking-wider text-white transition">
+                      Ver no Ranking
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <div class="bg-fra-panel border border-fra-glow/40 rounded-3xl p-6 space-y-5 shadow-xl">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-xs font-bold uppercase tracking-widest text-fra-glow">Temporada ${career.year}</span>
+                      <h3 class="font-sport text-xl sm:text-2xl font-bold text-white">Preparação & Decisões</h3>
+                    </div>
+                    <button onclick="App.confirmRetire()" class="text-xs text-rose-300 hover:text-rose-200 underline">
+                      Encerrar Carreira (Aposentar)
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-fra-muted mb-1.5">Foco de Treinamento Individual</label>
+                      <select id="sim-focus" class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark focus:border-fra-glow text-sm text-white">
+                        <option value="balanced">Desenvolvimento Equilibrado</option>
+                        ${GameData.ATTRIBUTES.map(a => `<option value="${a.key}">Foco Intensivo: ${a.label}</option>`).join('')}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-fra-muted mb-1.5">Janela de Transferências</label>
+                      <select id="sim-transfer" class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark focus:border-fra-glow text-sm text-white">
+                        <option value="">Permanecer no ${Security.escapeHTML(club.name)}</option>
+                        ${(career.transferOffers || []).map(off => `
+                          <option value="${off.id}">Assinar com ${off.badge} ${Security.escapeHTML(off.name)} (${off.league})</option>
+                        `).join('')}
+                      </select>
+                    </div>
+                  </div>
+
+                  <button onclick="App.runSeasonSimulation()" class="btn-fra w-full py-4 rounded-2xl font-sport font-bold text-base uppercase tracking-wider inline-flex items-center justify-center gap-2.5 shadow-lg">
+                    <i class="fa-solid fa-forward"></i>
+                    <span>Simular Temporada ${career.year}</span>
+                  </button>
+                </div>
+              `}
+
+              <!-- DESTAQUE DA ÚLTIMA TEMPORADA SIMULADA -->
+              ${lastSeason ? `
+                <div class="bg-fra-bg2 border border-fra-glow/40 rounded-3xl p-5 space-y-3 animate-pop">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-fra-glow">
+                      <i class="fa-solid fa-newspaper mr-1.5"></i>Manchete da Temporada ${lastSeason.year}
+                    </span>
+                    <span class="text-xs text-fra-muted">Nota Média: <strong class="text-white">${lastSeason.avgRating}</strong></span>
+                  </div>
+                  <p class="font-sport text-lg font-bold text-white">${Security.escapeHTML(lastSeason.headline)}</p>
+                  <div class="flex flex-wrap gap-2">
+                    ${lastSeason.titles.map(t => `<span class="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-300/40 text-amber-200 text-xs font-semibold"><i class="fa-solid fa-trophy mr-1"></i>${Security.escapeHTML(t)}</span>`).join('')}
+                    ${lastSeason.awards.map(aw => `<span class="px-2.5 py-1 rounded-lg bg-fra-primary/40 border border-fra-glow text-white text-xs font-semibold"><i class="fa-solid fa-crown mr-1 text-fra-glow"></i>${Security.escapeHTML(aw)}</span>`).join('')}
+                    ${lastSeason.titles.length === 0 && lastSeason.awards.length === 0 ? `<span class="text-xs text-fra-muted">Temporada sem troféus coletivos ou prêmios individuais.</span>` : ''}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- TABELA DE HISTÓRICO POR TEMPORADA -->
+              <div class="bg-fra-panel border border-fra-dark rounded-3xl p-5 sm:p-6">
+                <h3 class="font-sport text-lg font-bold text-white mb-4">Registro de Temporadas (${career.seasons.length})</h3>
+                ${career.seasons.length === 0 ? `
+                  <p class="text-xs text-fra-muted">Nenhuma temporada simulada ainda. Clique no botão acima para disputar sua primeira temporada!</p>
+                ` : `
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr class="border-b border-fra-dark text-fra-muted uppercase">
+                          <th class="py-2.5 px-2">Ano</th>
+                          <th class="py-2.5 px-2">Clube</th>
+                          <th class="py-2.5 px-2">OVR</th>
+                          <th class="py-2.5 px-2">J</th>
+                          <th class="py-2.5 px-2">G</th>
+                          <th class="py-2.5 px-2">A</th>
+                          <th class="py-2.5 px-2">Nota</th>
+                          <th class="py-2.5 px-2">Títulos</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-fra-dark/60">
+                        ${[...career.seasons].reverse().map(s => `
+                          <tr class="hover:bg-fra-bg2/60 transition">
+                            <td class="py-2.5 px-2 font-semibold text-white">${s.year} <span class="text-fra-muted">(${s.age})</span></td>
+                            <td class="py-2.5 px-2 text-white">${s.clubBadge} ${Security.escapeHTML(s.clubName)}</td>
+                            <td class="py-2.5 px-2 font-sport font-bold text-fra-glow">${s.overall}</td>
+                            <td class="py-2.5 px-2 text-fra-muted">${s.matches}</td>
+                            <td class="py-2.5 px-2 font-bold text-white">${s.goals}</td>
+                            <td class="py-2.5 px-2 font-bold text-white">${s.assists}</td>
+                            <td class="py-2.5 px-2 text-fra-muted">${s.avgRating}</td>
+                            <td class="py-2.5 px-2 font-semibold text-amber-300">${s.titles.length}</td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      runSeasonSimulation() {
+        const career = StorageService.getActiveCareer();
+        if (!career || career.retired) return;
+
+        const focus = document.getElementById('sim-focus')?.value || 'balanced';
+        const transferId = document.getElementById('sim-transfer')?.value || null;
+
+        const season = SimulationEngine.simulateSeason(career, focus, transferId);
+        StorageService.upsertCareer(career);
+
+        const newlyUnlocked = StorageService.unlockAchievementsForCareer(career);
+        newlyUnlocked.forEach(ach => {
+          UIComponents.toast(`Conquista Desbloqueada: ${ach.title}!`, 'achievement');
+        });
+
+        UIComponents.toast(
+          `Temporada ${season.year}: ${season.goals}G, ${season.assists}A • OVR ${season.overall}`,
+          'success'
+        );
+        this.render();
+      },
+
+      confirmRetire() {
+        const career = StorageService.getActiveCareer();
+        if (!career) return;
+        UIComponents.openModal({
+          title: 'Encerrar Carreira Profissional?',
+          bodyHTML: `<p>Deseja aposentar <strong>${Security.escapeHTML(career.name)}</strong> aos ${career.age} anos? O atleta permanecerá salvo no seu Histórico e no Ranking.</p>`,
+          actions: [
+            { label: 'Continuar Jogando', primary: false },
+            {
+              label: 'Aposentar Atleta',
+              primary: true,
+              onClick: () => {
+                SimulationEngine.retireCareer(career);
+                StorageService.upsertCareer(career);
+                StorageService.unlockAchievementsForCareer(career);
+                UIComponents.toast(`Carreira encerrada: ${career.legacyGrade}`, 'info');
+                this.render();
+              }
+            }
+          ]
+        });
+      },
+
+      /* ------------------------------------------------------------------------
+       * VIEW 3: MINHAS CARREIRAS (HISTÓRICO PERSISTENTE)
+       * ------------------------------------------------------------------------ */
+      viewCareers() {
+        const careers = StorageService.getCareers();
+        const activeId = StorageService.getActiveCareerId();
+
+        return `
+          <div class="space-y-6 animate-view">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white">Minhas Carreiras</h2>
+                <p class="text-xs sm:text-sm text-fra-muted">Gerencie todos os seus jogadores salvos localmente no navegador.</p>
+              </div>
+              <button onclick="App.startNewCareerFlow()" class="btn-fra px-5 py-3 rounded-2xl font-sport font-bold text-xs sm:text-sm uppercase tracking-wider inline-flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i>
+                <span>Nova Carreira</span>
+              </button>
+            </div>
+
+            ${careers.length === 0 ? `
+              <div class="bg-fra-panel border border-fra-dark rounded-3xl p-10 text-center space-y-4">
+                <i class="fa-solid fa-folder-open text-4xl text-fra-glow"></i>
+                <h3 class="font-sport text-xl font-bold text-white">Nenhuma carreira encontrada</h3>
+                <p class="text-xs sm:text-sm text-fra-muted max-w-md mx-auto">Crie seu primeiro jogador para começar a registrar estatísticas, troféus e conquistas.</p>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${careers.map(c => {
+                  const nation = GameData.NATIONS.find(n => n.code === c.nation) || GameData.NATIONS[0];
+                  const isActive = c.id === activeId;
+                  return `
+                    <div class="bg-fra-panel border ${isActive ? 'border-fra-glow shadow-[0_0_25px_rgba(166,107,255,0.3)]' : 'border-fra-dark'} rounded-3xl p-5 flex flex-col justify-between gap-4 glow-purple-hover">
+                      <div>
+                        <div class="flex items-start justify-between gap-3">
+                          <div>
+                            <div class="flex items-center gap-2">
+                              <span class="text-lg">${nation.flag}</span>
+                              <span class="px-2 py-0.5 rounded bg-fra-primary/30 text-fra-glow font-sport font-bold text-xs">${Security.escapeHTML(c.position)}</span>
+                              <span class="text-[11px] px-2 py-0.5 rounded bg-fra-bg2 text-fra-muted">${c.retired ? 'Aposentado' : 'Em Atividade'}</span>
+                            </div>
+                            <h3 class="font-sport text-xl font-bold text-white mt-2">${Security.escapeHTML(c.name)}</h3>
+                            <p class="text-xs text-fra-muted">${c.seasons.length} temporadas • ${Security.escapeHTML(GameData.DIFFICULTIES[c.difficulty]?.name || 'Realista')}</p>
+                          </div>
+                          <div class="text-right">
+                            <div class="text-[10px] uppercase text-fra-muted">Pico OVR</div>
+                            <div class="font-sport text-3xl font-bold text-fra-glow">${c.peakOverall}</div>
+                          </div>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-2 mt-4 pt-4 border-t border-fra-dark text-center">
+                          <div>
+                            <div class="font-sport font-bold text-sm text-white">${c.totals.matches}</div>
+                            <div class="text-[10px] text-fra-muted">Jogos</div>
+                          </div>
+                          <div>
+                            <div class="font-sport font-bold text-sm text-fra-glow">${c.totals.goals}</div>
+                            <div class="text-[10px] text-fra-muted">Gols</div>
+                          </div>
+                          <div>
+                            <div class="font-sport font-bold text-sm text-white">${c.totals.assists}</div>
+                            <div class="text-[10px] text-fra-muted">Assist.</div>
+                          </div>
+                          <div>
+                            <div class="font-sport font-bold text-sm text-amber-300">${c.totals.titles}</div>
+                            <div class="text-[10px] text-fra-muted">Títulos</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-2 pt-2">
+                        <button onclick="App.selectCareer('${c.id}')" class="btn-fra flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                          ${c.retired ? 'Ver Ficha' : 'Carregar'}
+                        </button>
+                        <button onclick="App.confirmDeleteCareer('${c.id}')" class="p-2.5 rounded-xl bg-fra-bg2 border border-fra-dark hover:border-rose-400 text-fra-muted hover:text-rose-300 transition" title="Excluir carreira">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      selectCareer(id) {
+        StorageService.setActiveCareerId(id);
+        this.navigate('play', 'career');
+      },
+
+      confirmDeleteCareer(id) {
+        UIComponents.openModal({
+          title: 'Excluir Carreira?',
+          bodyHTML: '<p>Esta ação removerá permanentemente este registro do seu armazenamento local.</p>',
+          actions: [
+            { label: 'Cancelar', primary: false },
+            {
+              label: 'Excluir',
+              primary: true,
+              onClick: () => {
+                StorageService.deleteCareer(id);
+                UIComponents.toast('Carreira removida.', 'info');
+                this.render();
+              }
+            }
+          ]
+        });
+      },
+
+      /* ------------------------------------------------------------------------
+       * VIEW 4: RANKING (LOCAL + LENDAS DE REFERÊNCIA)
+       * ------------------------------------------------------------------------ */
+      viewRanking() {
+        const userCareers = StorageService.getCareers().map(c => ({
+          ...c,
+          isSeed: false,
+          seasonsCount: c.seasons.length
+        }));
+        const combined = [...userCareers, ...GameData.SEED_RANKING];
+
+        const filtered = combined
+          .filter(item => this.rankingFilter.pos === 'ALL' || item.position === this.rankingFilter.pos)
+          .filter(item => this.rankingFilter.diff === 'ALL' || item.difficulty === this.rankingFilter.diff)
+          .sort((a, b) => {
+            const key = this.rankingFilter.sort;
+            if (key === 'peakOverall') return b.peakOverall - a.peakOverall;
+            return (b.totals?.[key] || 0) - (a.totals?.[key] || 0);
+          });
+
+        return `
+          <div class="space-y-6 animate-view">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-fra-glow">Classificação Offline & Referências</span>
+                <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white mt-0.5">Ranking FraFut</h2>
+                <p class="text-xs text-fra-muted mt-1">
+                  Ranking local alimentado pelas suas carreiras salvas e lendas históricas de referência (modo offline sem servidor externo).
+                </p>
+              </div>
+
+              <!-- FILTROS -->
+              <div class="flex flex-wrap gap-2">
+                <select onchange="App.rankingFilter.pos = this.value; App.render()" class="px-3 py-2 rounded-xl bg-fra-panel border border-fra-dark text-xs text-white">
+                  <option value="ALL" ${this.rankingFilter.pos === 'ALL' ? 'selected' : ''}>Todas Posições</option>
+                  ${Object.keys(GameData.POSITIONS).map(p => `<option value="${p}" ${this.rankingFilter.pos === p ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+
+                <select onchange="App.rankingFilter.diff = this.value; App.render()" class="px-3 py-2 rounded-xl bg-fra-panel border border-fra-dark text-xs text-white">
+                  <option value="ALL" ${this.rankingFilter.diff === 'ALL' ? 'selected' : ''}>Todas Dificuldades</option>
+                  ${Object.values(GameData.DIFFICULTIES).map(d => `<option value="${d.id}" ${this.rankingFilter.diff === d.id ? 'selected' : ''}>${d.name}</option>`).join('')}
+                </select>
+
+                <select onchange="App.rankingFilter.sort = this.value; App.render()" class="px-3 py-2 rounded-xl bg-fra-panel border border-fra-dark text-xs text-white">
+                  <option value="peakOverall" ${this.rankingFilter.sort === 'peakOverall' ? 'selected' : ''}>Ordenar: Pico OVR</option>
+                  <option value="goals" ${this.rankingFilter.sort === 'goals' ? 'selected' : ''}>Ordenar: Gols</option>
+                  <option value="assists" ${this.rankingFilter.sort === 'assists' ? 'selected' : ''}>Ordenar: Assistências</option>
+                  <option value="titles" ${this.rankingFilter.sort === 'titles' ? 'selected' : ''}>Ordenar: Títulos</option>
+                  <option value="ballonDors" ${this.rankingFilter.sort === 'ballonDors' ? 'selected' : ''}>Ordenar: Bola de Ouro</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- TABELA DE RANKING -->
+            <div class="bg-fra-panel border border-fra-dark rounded-3xl overflow-hidden shadow-xl">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-fra-bg2 border-b border-fra-dark text-fra-muted uppercase text-[11px]">
+                      <th class="py-3.5 px-4">#</th>
+                      <th class="py-3.5 px-4">Atleta</th>
+                      <th class="py-3.5 px-4">Pos</th>
+                      <th class="py-3.5 px-4">OVR</th>
+                      <th class="py-3.5 px-4">Gols</th>
+                      <th class="py-3.5 px-4">Assist.</th>
+                      <th class="py-3.5 px-4">Títulos</th>
+                      <th class="py-3.5 px-4">B. Ouro</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-fra-dark/60">
+                    ${filtered.map((item, index) => {
+                      const nation = GameData.NATIONS.find(n => n.code === item.nation) || GameData.NATIONS[0];
+                      const rankBadge =
+                        index === 0 ? 'bg-amber-400/20 text-amber-300 border-amber-300/50' :
+                        index === 1 ? 'bg-slate-300/20 text-slate-200 border-slate-300/40' :
+                        index === 2 ? 'bg-amber-700/25 text-amber-400 border-amber-500/40' :
+                        'bg-fra-bg2 text-fra-muted border-fra-dark';
+
+                      return `
+                        <tr class="${item.isSeed ? 'opacity-85' : 'bg-fra-primary/10'} hover:bg-fra-bg2/80 transition">
+                          <td class="py-3 px-4">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg border font-sport font-bold text-xs ${rankBadge}">
+                              ${index + 1}
+                            </span>
+                          </td>
+                          <td class="py-3 px-4 font-semibold text-white">
+                            <div class="flex items-center gap-2">
+                              <span>${nation.flag}</span>
+                              <span>${Security.escapeHTML(item.name)}</span>
+                              ${!item.isSeed ? `<span class="px-2 py-0.5 rounded-full bg-fra-primary text-[10px] font-bold uppercase text-white">Você</span>` : ''}
+                            </div>
+                          </td>
+                          <td class="py-3 px-4 font-sport font-bold text-fra-glow">${Security.escapeHTML(item.position)}</td>
+                          <td class="py-3 px-4 font-sport font-bold text-base text-white">${item.peakOverall}</td>
+                          <td class="py-3 px-4 text-white">${item.totals?.goals || 0}</td>
+                          <td class="py-3 px-4 text-white">${item.totals?.assists || 0}</td>
+                          <td class="py-3 px-4 text-amber-300 font-semibold">${item.totals?.titles || 0}</td>
+                          <td class="py-3 px-4 text-fra-glow font-bold">${item.totals?.ballonDors || 0}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ------------------------------------------------------------------------
+       * VIEW 5: COMPARADOR LADO A LADO
+       * ------------------------------------------------------------------------ */
+      viewCompare() {
+        const pool = [...StorageService.getCareers(), ...GameData.SEED_RANKING];
+        if (!this.compareIds.a && pool[0]) this.compareIds.a = pool[0].id;
+        if (!this.compareIds.b && pool[1]) this.compareIds.b = pool[1].id;
+
+        const pA = pool.find(p => p.id === this.compareIds.a) || pool[0];
+        const pB = pool.find(p => p.id === this.compareIds.b) || pool[1] || pool[0];
+
+        const metrics = [
+          { label: 'Pico de Overall', vA: pA.peakOverall, vB: pB.peakOverall },
+          { label: 'Gols na Carreira', vA: pA.totals.goals, vB: pB.totals.goals },
+          { label: 'Assistências', vA: pA.totals.assists, vB: pB.totals.assists },
+          { label: 'Jogos Oficiais', vA: pA.totals.matches, vB: pB.totals.matches },
+          { label: 'Títulos Conquistados', vA: pA.totals.titles, vB: pB.totals.titles },
+          { label: 'Bolas de Ouro', vA: pA.totals.ballonDors, vB: pB.totals.ballonDors }
+        ];
+
+        return `
+          <div class="space-y-6 animate-view">
+            <div>
+              <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white">Comparação de Carreiras</h2>
+              <p class="text-xs sm:text-sm text-fra-muted">Compare atributos, números históricos e conquistas entre dois atletas.</p>
+            </div>
+
+            <!-- SELETORES -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-fra-panel border border-fra-dark rounded-3xl p-5">
+              <div>
+                <label class="block text-xs font-semibold text-fra-glow mb-1.5">Atleta A</label>
+                <select onchange="App.compareIds.a = this.value; App.render()" class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark text-sm text-white">
+                  ${pool.map(p => `<option value="${p.id}" ${p.id === pA.id ? 'selected' : ''}>${Security.escapeHTML(p.name)} (${p.position} • OVR ${p.peakOverall})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-fra-glow mb-1.5">Atleta B</label>
+                <select onchange="App.compareIds.b = this.value; App.render()" class="w-full px-3.5 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark text-sm text-white">
+                  ${pool.map(p => `<option value="${p.id}" ${p.id === pB.id ? 'selected' : ''}>${Security.escapeHTML(p.name)} (${p.position} • OVR ${p.peakOverall})</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <!-- CARTAS E MÉTRICAS COMPARADAS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-4">${UIComponents.renderPlayerCard(pA, { compact: true })}</div>
+
+              <div class="lg:col-span-4 bg-fra-panel border border-fra-dark rounded-3xl p-5 space-y-4">
+                <h3 class="font-sport text-center text-base font-bold uppercase tracking-wider text-fra-glow">Confronto Direto</h3>
+                ${metrics.map(m => {
+                  const winA = m.vA > m.vB;
+                  const winB = m.vB > m.vA;
+                  return `
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-sport font-bold text-base ${winA ? 'text-fra-glow' : 'text-white'}">${m.vA}</span>
+                        <span class="text-fra-muted text-[11px]">${m.label}</span>
+                        <span class="font-sport font-bold text-base ${winB ? 'text-fra-glow' : 'text-white'}">${m.vB}</span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-1.5 h-1.5">
+                        <div class="bg-fra-bg2 rounded-full overflow-hidden flex justify-end">
+                          <div class="h-full ${winA ? 'bg-fra-glow' : 'bg-fra-primary/50'}" style="width: ${Math.min(100, (m.vA / Math.max(1, m.vA, m.vB)) * 100)}%"></div>
+                        </div>
+                        <div class="bg-fra-bg2 rounded-full overflow-hidden">
+                          <div class="h-full ${winB ? 'bg-fra-glow' : 'bg-fra-primary/50'}" style="width: ${Math.min(100, (m.vB / Math.max(1, m.vA, m.vB)) * 100)}%"></div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="lg:col-span-4">${UIComponents.renderPlayerCard(pB, { compact: true })}</div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ------------------------------------------------------------------------
+       * VIEW 6: CONQUISTAS & DESAFIOS
+       * ------------------------------------------------------------------------ */
+      viewAchievements() {
+        const unlockedIds = new Set(StorageService.getUnlockedAchievements());
+        const total = GameData.ACHIEVEMENTS.length;
+        const pct = Math.round((unlockedIds.size / total) * 100);
+
+        return `
+          <div class="space-y-6 animate-view">
+            <div class="bg-fra-panel border border-fra-dark rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white">Conquistas & Desafios</h2>
+                <p class="text-xs sm:text-sm text-fra-muted mt-1">Complete metas reais durante suas carreiras para desbloquear troféus permanentes.</p>
+              </div>
+              <div class="text-left sm:text-right">
+                <div class="font-sport text-3xl font-bold text-fra-glow">${unlockedIds.size} / ${total}</div>
+                <div class="text-xs text-fra-muted">${pct}% concluído</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${GameData.ACHIEVEMENTS.map(ach => {
+                const isUnlocked = unlockedIds.has(ach.id);
+                return `
+                  <div class="rounded-2xl p-5 border transition ${
+                    isUnlocked
+                      ? 'bg-gradient-to-br from-fra-primary/30 to-fra-panel border-fra-glow shadow-[0_0_24px_rgba(113,53,200,0.3)]'
+                      : 'bg-fra-panel/60 border-fra-dark opacity-75'
+                  }">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg ${isUnlocked ? 'bg-fra-primary text-white' : 'bg-fra-bg2 text-fra-muted'}">
+                        <i class="fa-solid ${ach.icon}"></i>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                        isUnlocked ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/40' : 'bg-fra-bg2 text-fra-muted'
+                      }">
+                        ${isUnlocked ? 'Desbloqueado' : ach.category}
+                      </span>
+                    </div>
+                    <h3 class="font-sport font-bold text-lg text-white mt-3">${Security.escapeHTML(ach.title)}</h3>
+                    <p class="text-xs text-fra-muted mt-1 leading-relaxed">${Security.escapeHTML(ach.desc)}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      /* ------------------------------------------------------------------------
+       * VIEW 7: HALL DA FAMA (CRIADORES & APOIADORES IDEALIZADORES)
+       * ------------------------------------------------------------------------ */
+      viewHallOfFame() {
+        return `
+          <div class="space-y-8 animate-view">
+            <!-- CABEÇALHO DO HALL DA FAMA -->
+            <div class="bg-fra-panel border border-fra-dark rounded-3xl p-6 sm:p-8 shadow-xl">
+              <span class="text-xs font-bold uppercase tracking-widest text-fra-glow">Reconhecimento & Legado</span>
+              <h2 class="font-sport text-2xl sm:text-4xl font-bold text-white mt-1">Hall da Fama FraFut</h2>
+              <p class="text-xs sm:text-sm text-fra-muted mt-2 max-w-2xl">
+                Homenagem oficial à marca criadora e aos apoiadores idealizadores que deram origem e ajudaram a levantar o FraFut: The Back Edition.
+              </p>
+            </div>
+
+            <!-- DESTAQUE PRINCIPAL: FRAFUT ORIGINALS -->
+            <section class="space-y-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2 h-6 rounded-full bg-fra-glow"></span>
+                <h3 class="font-sport text-xl sm:text-2xl font-bold text-white uppercase tracking-wide">Criador Oficial</h3>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                ${GameData.HALL_OF_FAME.map(member => `
+                  <div class="bg-gradient-to-br from-fra-panel via-fra-bg2 to-fra-deep border border-fra-glow/50 rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-[0_12px_36px_rgba(113,53,200,0.3)] glow-purple-hover">
+                    <div>
+                      <div class="flex items-center justify-between gap-3">
+                        <span class="w-14 h-14 rounded-2xl bg-fra-dark border border-fra-glow/50 flex items-center justify-center text-3xl shadow-inner">
+                          ${member.icon}
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-fra-primary/40 border border-fra-glow/50 text-xs font-bold uppercase tracking-wider text-fra-glow">
+                          ${Security.escapeHTML(member.badge)}
+                        </span>
+                      </div>
+                      <h4 class="font-sport text-2xl font-bold text-white mt-4">${Security.escapeHTML(member.name)}</h4>
+                      <div class="text-sm font-bold text-fra-glow mt-0.5">${Security.escapeHTML(member.handle)}</div>
+                      <div class="text-xs text-white/85 font-medium mt-1">${Security.escapeHTML(member.role)}</div>
+                      <p class="text-xs sm:text-sm text-fra-muted mt-3 leading-relaxed">${Security.escapeHTML(member.bio)}</p>
+                    </div>
+                    <div class="mt-6 pt-3.5 border-t border-fra-dark flex items-center justify-between text-xs text-fra-muted">
+                      <span>Posição Favorita</span>
+                      <span class="font-sport font-bold text-white text-sm">${Security.escapeHTML(member.favPos)}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- SUBSEÇÃO: APOIADORES IDEALIZADORES -->
+            <section class="space-y-4">
+              <div class="bg-fra-panel/70 border border-fra-dark rounded-2xl p-5">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2 h-6 rounded-full bg-fra-primary"></span>
+                  <h3 class="font-sport text-xl sm:text-2xl font-bold text-white uppercase tracking-wide">Apoiadores Idealizadores</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-fra-muted mt-1.5">
+                  Aqueles que tiveram a ideia e ajudaram a levantar o projeto desde os primeiros passos.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${GameData.IDEALIZERS_SUPPORTERS.map(supporter => `
+                  <div class="bg-gradient-to-b from-fra-panel to-fra-deep border border-fra-glow/35 rounded-3xl p-6 flex flex-col justify-between glow-purple-hover">
+                    <div>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="w-12 h-12 rounded-2xl bg-fra-dark border border-fra-glow/40 flex items-center justify-center text-2xl shadow-inner">
+                          ${supporter.icon}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-full bg-fra-primary/30 border border-fra-glow/40 text-[10px] font-bold uppercase tracking-wider text-fra-glow">
+                          ${Security.escapeHTML(supporter.badge)}
+                        </span>
+                      </div>
+                      <h4 class="font-sport text-xl font-bold text-fra-glow mt-4">${Security.escapeHTML(supporter.handle)}</h4>
+                      <div class="text-xs font-semibold text-white mt-1">${Security.escapeHTML(supporter.title)}</div>
+                      <p class="text-xs text-fra-muted mt-3 leading-relaxed">${Security.escapeHTML(supporter.desc)}</p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-fra-dark flex items-center justify-between text-[11px] text-fra-muted">
+                      <span>FraFut: The Back Edition</span>
+                      <span class="text-fra-glow font-semibold"><i class="fa-solid fa-star mr-1"></i>Fundação</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      /* ------------------------------------------------------------------------
+       * VIEW 8: CONFIGURAÇÕES & BACKUP DE DADOS
+       * ------------------------------------------------------------------------ */
+      viewSettings() {
+        const settings = StorageService.getSettings();
+        return `
+          <div class="max-w-3xl mx-auto space-y-6 animate-view">
+            <div>
+              <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white">Configurações do Jogo</h2>
+              <p class="text-xs sm:text-sm text-fra-muted">Personalize acessibilidade, regras de aposentadoria e gerencie o backup das suas carreiras.</p>
+            </div>
+
+            <div class="bg-fra-panel border border-fra-dark rounded-3xl p-6 space-y-5">
+              <div class="flex items-center justify-between gap-4 pb-4 border-b border-fra-dark">
+                <div>
+                  <div class="text-sm font-bold text-white">Reduzir Animações e Efeitos Visuais</div>
+                  <div class="text-xs text-fra-muted">Desativa brilhos pulsantes e transições intensas (compatível com prefers-reduced-motion).</div>
+                </div>
+                <input
+                  type="checkbox"
+                  ${settings.reducedMotion ? 'checked' : ''}
+                  onchange="App.updateSetting('reducedMotion', this.checked)"
+                  class="w-5 h-5 accent-purple-600 rounded cursor-pointer"
+                />
+              </div>
+
+              <div class="flex items-center justify-between gap-4 pb-4 border-b border-fra-dark">
+                <div>
+                  <div class="text-sm font-bold text-white">Idade Máxima de Aposentadoria Automática</div>
+                  <div class="text-xs text-fra-muted">Define até qual idade seu atleta pode atuar antes da aposentadoria obrigatória.</div>
+                </div>
+                <select onchange="App.updateSetting('retireAge', Number(this.value))" class="px-3 py-2 rounded-xl bg-fra-bg2 border border-fra-dark text-xs text-white">
+                  ${[35, 36, 37, 38, 40].map(age => `<option value="${age}" ${settings.retireAge === age ? 'selected' : ''}>${age} anos</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- EXPORTAR / IMPORTAR BACKUP -->
+              <div class="space-y-3 pt-2">
+                <div class="text-sm font-bold text-white">Backup e Portabilidade (JSON)</div>
+                <p class="text-xs text-fra-muted">Exporte todas as suas carreiras e conquistas ou restaure um arquivo salvo anteriormente.</p>
+                <div class="flex flex-wrap gap-3">
+                  <button onclick="App.downloadBackup()" class="btn-fra px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Exportar Dados (.json)</span>
+                  </button>
+                  <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-fra-bg2 border border-fra-dark hover:border-fra-glow text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-2 transition">
+                    <i class="fa-solid fa-upload text-fra-glow"></i>
+                    <span>Importar Backup</span>
+                    <input type="file" accept=".json" onchange="App.uploadBackup(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- ZONA DE RESET -->
+              <div class="pt-5 border-t border-fra-dark flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div class="text-sm font-bold text-rose-400">Resetar Todos os Dados Locais</div>
+                  <div class="text-xs text-fra-muted">Apaga permanentemente todas as carreiras e conquistas deste navegador.</div>
+                </div>
+                <button onclick="App.confirmResetAll()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/50 hover:bg-rose-500/25 text-rose-300 text-xs font-bold uppercase tracking-wider transition">
+                  Limpar Tudo
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      updateSetting(key, value) {
+        const settings = StorageService.getSettings();
+        settings[key] = value;
+        StorageService.saveSettings(settings);
+        if (key === 'reducedMotion') {
+          document.body.classList.toggle('reduce-motion', Boolean(value));
+        }
+        UIComponents.toast('Configuração atualizada!', 'success');
+      },
+
+      downloadBackup() {
+        const content = StorageService.exportBackup();
+        const blob = new Blob([content], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `frafut-back-edition-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        UIComponents.toast('Backup JSON gerado com sucesso!', 'success');
+      },
+
+      uploadBackup(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            StorageService.importBackup(e.target.result);
+            UIComponents.toast('Backup restaurado com sucesso!', 'success');
+            this.render();
+          } catch (err) {
+            UIComponents.toast(err.message || 'Falha ao importar backup.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      },
+
+      confirmResetAll() {
+        UIComponents.openModal({
+          title: 'Resetar Todo o Progresso?',
+          bodyHTML: '<p>Todos os atletas criados, temporadas simuladas e conquistas desbloqueadas serão apagados. Esta ação não pode ser desfeita.</p>',
+          actions: [
+            { label: 'Cancelar', primary: false },
+            {
+              label: 'Confirmar Reset',
+              primary: true,
+              onClick: () => {
+                StorageService.clearAll();
+                this.draftState = null;
+                UIComponents.toast('Dados locais redefinidos.', 'info');
+                this.navigate('home');
+              }
+            }
+          ]
+        });
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
+  </script>
+</body>
+</html>
